@@ -1,0 +1,1869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tadka — Bangalore food delivery</title>
+<meta name="description" content="Order from Bangalore's best-known kitchens. Browse, build a cart, sign in with Google, and check out." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+/* ==================================================================
+   TADKA — design tokens
+   ink #1F1712 · paper #FFF8ED · paper-soft #FBF0DC · chili #D6432A
+   turmeric #F2A93B · curry #4C6B4F · clay-line #E4D3B8 · charcoal #2B2118
+   Type: Fraunces (display) / Work Sans (body) / Space Mono (prices, code)
+   Signature: the "tiffin stack" (CSS-drawn dabba) + perforated receipt edge
+   ================================================================== */
+:root{
+  --ink:#1f1712; --paper:#fff8ed; --paper-soft:#fbf0dc;
+  --chili:#d6432a; --chili-dark:#b33520; --turmeric:#f2a93b; --curry:#4c6b4f;
+  --saffron:#e8871e; --plum:#7a2e3a;
+  --clay-line:#e4d3b8; --charcoal:#2b2118; --muted:#8a7a66;
+  --font-display:"Fraunces",Georgia,serif; --font-body:"Work Sans",system-ui,sans-serif; --font-mono:"Space Mono","Courier New",monospace;
+  --radius-s:8px; --radius-m:16px; --radius-l:28px;
+  --shadow-card:0 8px 24px rgba(31,23,18,.12); --max-width:1180px;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;}}
+*,*::before,*::after{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{margin:0;background:var(--paper-soft);color:var(--charcoal);font-family:var(--font-body);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+img{max-width:100%;display:block;}
+a{color:inherit;text-decoration:none;cursor:pointer;}
+button{font:inherit;cursor:pointer;}
+ul{margin:0;padding:0;list-style:none;}
+h1,h2,h3,h4{font-family:var(--font-display);margin:0;font-weight:600;}
+p{margin:0;}
+:focus-visible{outline:3px solid var(--chili);outline-offset:2px;}
+.container{max-width:var(--max-width);margin:0 auto;padding:0 20px;}
+.mono{font-family:var(--font-mono);}
+
+/* buttons / chips */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:999px;padding:12px 22px;font-family:var(--font-body);font-weight:600;font-size:.95rem;transition:transform .15s ease,background .15s ease;}
+.btn:active{transform:scale(.97);}
+.btn-primary{background:linear-gradient(135deg,var(--chili) 0%,var(--chili-dark) 100%);color:var(--paper);}
+.btn-primary:hover{background:var(--chili-dark);}
+.btn-outline{background:transparent;color:var(--ink);border:1.5px solid var(--ink);}
+.btn-outline:hover{background:var(--ink);color:var(--paper);}
+.btn-block{width:100%;}
+.btn:disabled{opacity:.5;cursor:not-allowed;}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--clay-line);background:var(--paper);color:var(--charcoal);border-radius:999px;padding:8px 16px;font-size:.88rem;font-weight:600;white-space:nowrap;}
+.chip.is-active{background:linear-gradient(135deg,var(--ink) 0%,#3a2b1d 100%);border-color:var(--ink);color:var(--paper);}
+.veg-dot{width:13px;height:13px;border:1.5px solid var(--curry);border-radius:3px;display:inline-grid;place-items:center;flex-shrink:0;}
+.veg-dot::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--curry);}
+.veg-dot.non-veg{border-color:var(--chili);}
+.veg-dot.non-veg::after{background:var(--chili);border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%);}
+.switch{display:inline-flex;align-items:center;gap:10px;cursor:pointer;user-select:none;}
+.switch input{position:absolute;opacity:0;width:1px;height:1px;}
+.switch-track{width:42px;height:24px;border-radius:999px;background:var(--clay-line);position:relative;transition:background .15s ease;flex-shrink:0;}
+.switch-track::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--paper);transition:transform .15s ease;}
+.switch input:checked + .switch-track{background:var(--curry);}
+.switch input:checked + .switch-track::after{transform:translateX(18px);}
+
+/* nav */
+.site-nav{background:linear-gradient(120deg,var(--ink) 0%,#2a1e15 100%);color:var(--paper);}
+.site-nav .container{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;gap:16px;}
+.brand{font-family:var(--font-display);font-size:1.4rem;font-weight:700;display:flex;align-items:center;gap:8px;}
+.brand-mark{color:var(--turmeric);}
+.nav-links{display:flex;align-items:center;gap:22px;font-weight:600;font-size:.95rem;}
+.nav-links a{opacity:.85;}
+.nav-links a:hover,.nav-links a.is-current{opacity:1;color:var(--turmeric);}
+.cart-link{position:relative;display:inline-flex;align-items:center;gap:6px;}
+.cart-badge{background:var(--chili);color:var(--paper);font-family:var(--font-mono);font-size:.72rem;border-radius:999px;min-width:20px;height:20px;display:grid;place-items:center;padding:0 5px;}
+.nav-toggle{display:none;background:none;border:none;color:var(--paper);font-size:1.5rem;}
+[data-auth-slot] .btn-outline{border-color:var(--paper);color:var(--paper);}
+[data-auth-slot] .btn-outline:hover{background:var(--paper);color:var(--ink);}
+.auth-pill{display:inline-flex;align-items:center;gap:8px;background:rgba(255,248,237,.12);border-radius:999px;padding:5px 10px 5px 5px;font-size:.88rem;font-weight:600;}
+.auth-pill-avatar{width:26px;height:26px;border-radius:50%;background:var(--turmeric);color:var(--ink);display:grid;place-items:center;font-family:var(--font-mono);}
+.auth-pill-signout{background:none;border:none;color:var(--paper);opacity:.6;font-size:1.1rem;line-height:1;}
+.auth-pill-signout:hover{opacity:1;}
+@media (max-width:760px){
+  .nav-toggle{display:block;}
+  .nav-links{position:absolute;top:100%;left:0;right:0;background:var(--ink);flex-direction:column;align-items:stretch;padding:10px 20px 20px;gap:14px;display:none;}
+  .nav-links.is-open{display:flex;}
+}
+
+/* connect-clerk banner */
+#sticky-header{position:sticky;top:0;z-index:41;}
+#clerk-banner{background:var(--turmeric);color:var(--ink);font-size:.85rem;font-weight:600;padding:10px 16px;}
+#clerk-banner .container{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;text-align:center;}
+#clerk-banner button{background:var(--ink);color:var(--paper);border:none;border-radius:999px;padding:6px 14px;font-weight:700;font-size:.8rem;}
+#clerk-banner.is-connected{background:var(--curry);color:var(--paper);}
+
+/* modal (clerk key + approve order) */
+.modal-backdrop{position:fixed;inset:0;background:rgba(31,23,18,.55);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px;}
+.modal{background:var(--paper);border-radius:var(--radius-m);padding:28px;max-width:420px;width:100%;box-shadow:var(--shadow-card);}
+.modal h3{font-size:1.25rem;margin-bottom:10px;}
+.modal p{color:var(--muted);font-size:.9rem;margin-bottom:16px;}
+.modal input[type="text"]{width:100%;border:1.5px solid var(--clay-line);border-radius:var(--radius-s);padding:12px 14px;font-family:var(--font-mono);font-size:.85rem;margin-bottom:6px;}
+.modal .field-hint{font-size:.76rem;color:var(--muted);margin-bottom:16px;}
+.modal-actions{display:flex;gap:10px;margin-top:6px;}
+.modal-error{color:var(--chili);font-size:.82rem;margin-bottom:10px;display:none;}
+
+/* footer */
+.site-footer{background:var(--ink);color:var(--paper);margin-top:80px;padding:56px 0 28px;}
+.footer-columns{display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:28px;padding-bottom:36px;}
+.footer-col h4{font-family:var(--font-mono);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--turmeric);margin-bottom:14px;}
+.footer-col ul{display:flex;flex-direction:column;gap:9px;}
+.footer-col a{opacity:.75;font-size:.88rem;}
+.footer-col a:hover{opacity:1;color:var(--turmeric);}
+.footer-col p{opacity:.7;font-size:.85rem;line-height:1.6;}
+.footer-bottom{border-top:1px solid rgba(255,248,237,.15);padding-top:20px;display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:12px;}
+.footer-bottom p{opacity:.6;font-size:.8rem;}
+.footer-social{display:flex;gap:12px;}
+.footer-social a{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,248,237,.3);display:grid;place-items:center;font-size:.85rem;}
+.footer-social a:hover{background:var(--turmeric);color:var(--ink);border-color:var(--turmeric);}
+@media (max-width:900px){.footer-columns{grid-template-columns:1fr 1fr;}}
+
+/* hero / tiffin */
+.hero{background:linear-gradient(rgba(31,23,18,.82),rgba(31,23,18,.92)),url('https://images.pexels.com/photos/941869/pexels-photo-941869.jpeg?auto=compress&cs=tinysrgb&w=1400') center/cover;color:var(--paper);padding:64px 0 70px;}
+.hero .container{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;}
+.hero-eyebrow{font-family:var(--font-mono);color:var(--turmeric);font-size:.85rem;letter-spacing:.06em;text-transform:uppercase;}
+.hero h1{font-size:clamp(2.2rem,5vw,3.4rem);line-height:1.05;margin:14px 0 20px;}
+.hero h1 em{background:linear-gradient(120deg,var(--chili) 20%,var(--turmeric) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;font-style:normal;}
+.hero p.lede{font-size:1.1rem;opacity:.85;max-width:44ch;margin-bottom:30px;}
+.hero-actions{display:flex;gap:14px;flex-wrap:wrap;}
+.hero-search{display:flex;background:var(--paper);border-radius:var(--radius-m);padding:6px;gap:6px;max-width:560px;margin-bottom:22px;box-shadow:var(--shadow-card);}
+.hero-search input{flex:1;border:none;background:none;padding:12px 16px;font-family:var(--font-body);font-size:.95rem;color:var(--charcoal);}
+.hero-search input:focus{outline:none;}
+.hero-search button{background:var(--chili);color:var(--paper);border:none;border-radius:var(--radius-s);padding:0 22px;font-weight:700;}
+.tiffin{display:flex;flex-direction:column;align-items:center;gap:4px;margin:0 auto;}
+.tiffin-handle{width:46px;height:26px;border:6px solid var(--turmeric);border-bottom:none;border-radius:26px 26px 0 0;margin-bottom:-2px;}
+.tiffin-tin{width:210px;border-radius:18px;padding:20px 0;text-align:center;font-family:var(--font-mono);font-size:.8rem;color:var(--ink);box-shadow:0 6px 0 rgba(0,0,0,.15);}
+.tiffin-tin:nth-child(2){width:230px;background:var(--chili);color:var(--paper);}
+.tiffin-tin:nth-child(3){width:250px;background:var(--turmeric);}
+.tiffin-tin:nth-child(4){width:270px;background:var(--curry);color:var(--paper);}
+
+/* what's on your mind — cuisine icon row */
+.mind-strip{padding:60px 0 10px;}
+.mind-row{display:flex;gap:22px;overflow-x:auto;padding-bottom:10px;}
+.mind-item{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:10px;width:96px;text-align:center;}
+.mind-icon{width:88px;height:88px;border-radius:50%;background:var(--paper);border:3px solid var(--paper);box-shadow:var(--shadow-card);transition:transform .15s ease,box-shadow .15s ease;overflow:hidden;display:block;position:relative;}
+.mind-icon img{width:100%;height:100%;object-fit:cover;}
+.mind-item:hover .mind-icon{transform:translateY(-4px) scale(1.04);box-shadow:0 10px 22px rgba(214,67,42,.3);border-color:transparent;background-image:linear-gradient(135deg,var(--chili),var(--turmeric));padding:3px;background-clip:border-box;}
+.mind-item span.label{font-size:.82rem;font-weight:600;}
+
+/* popular dishes (shown directly on the homepage) */
+.dishes-section{padding:70px 0;}
+.dish-scroll-wrap{position:relative;}
+.dish-grid{display:flex;gap:22px;overflow-x:auto;padding-bottom:10px;scrollbar-width:thin;scrollbar-color:var(--chili) var(--paper-soft);}
+.dish-grid::-webkit-scrollbar{height:8px;}
+.dish-grid::-webkit-scrollbar-thumb{background:var(--chili);border-radius:999px;}
+.dish-grid::-webkit-scrollbar-track{background:var(--paper-soft);}
+.dish-card{flex:0 0 240px;}
+.dish-card{background:var(--paper);border:1px solid var(--clay-line);border-radius:var(--radius-m);overflow:hidden;box-shadow:var(--shadow-card);display:flex;flex-direction:column;}
+.dish-card-img{position:relative;}
+.dish-card-img img{aspect-ratio:4/3;object-fit:cover;}
+.dish-add-btn{position:absolute;bottom:-16px;right:14px;background:var(--paper);border:1.5px solid var(--chili);color:var(--chili);border-radius:var(--radius-s);padding:8px 16px;font-weight:700;box-shadow:0 4px 10px rgba(31,23,18,.15);}
+.dish-add-btn:hover{background:var(--chili);color:var(--paper);}
+.dish-card-body{padding:22px 16px 16px;}
+.dish-card-body .dish-name{font-weight:700;display:flex;align-items:center;gap:7px;}
+.dish-card-body .dish-restaurant{color:var(--muted);font-size:.82rem;margin:4px 0 8px;}
+.dish-card-body .dish-price{font-family:var(--font-mono);font-weight:700;}
+
+/* stats */
+.stats-strip{background:linear-gradient(180deg,#f4efe6 0%,var(--paper) 100%);border-top:1px solid var(--clay-line);border-bottom:1px solid var(--clay-line);}
+.stats-strip .container{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;}
+.stat{padding:34px 16px;border-left:1px dashed var(--clay-line);}
+.stat:first-child{border-left:none;}
+.stat-num{font-family:var(--font-mono);font-size:2rem;color:var(--chili);}
+.stat-label{color:var(--muted);font-size:.85rem;margin-top:4px;}
+
+/* carousel */
+.carousel-section{padding:70px 0;}
+.section-head{max-width:60ch;margin-bottom:28px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;}
+.section-head .eyebrow{font-family:var(--font-mono);color:var(--chili);font-size:.85rem;text-transform:uppercase;}
+.section-head h2{font-size:2rem;margin-top:8px;position:relative;display:inline-block;}
+.section-head h2::after{content:"";position:absolute;left:0;bottom:-8px;width:56px;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--chili),var(--turmeric));}
+.carousel-wrap{position:relative;}
+.carousel-viewport{overflow:hidden;}
+.carousel-track{display:flex;gap:20px;transition:transform .4s ease;}
+.carousel-card{flex:0 0 280px;background:var(--paper);border:1px solid var(--clay-line);border-radius:var(--radius-m);overflow:hidden;box-shadow:var(--shadow-card);}
+.carousel-card img{aspect-ratio:4/2.6;object-fit:cover;}
+.carousel-card-body{padding:16px 18px 20px;}
+.carousel-card h3{font-size:1.05rem;}
+.carousel-card .area{color:var(--muted);font-size:.82rem;margin-top:2px;}
+
+/* overlay arrows — sit on the left/right edge of a scroll strip, vertically centered */
+.scroll-overlay-btn{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:none;background:var(--paper);color:var(--ink);font-size:1.3rem;box-shadow:0 6px 18px rgba(31,23,18,.25);z-index:5;display:grid;place-items:center;transition:background .15s ease,color .15s ease,transform .15s ease;}
+.scroll-overlay-btn:hover{background:linear-gradient(135deg,var(--chili),var(--turmeric));color:var(--paper);transform:translateY(-50%) scale(1.08);}
+.scroll-overlay-btn.left{left:-14px;}
+.scroll-overlay-btn.right{right:-14px;}
+@media (max-width:760px){
+  .scroll-overlay-btn{width:36px;height:36px;font-size:1.1rem;}
+  .scroll-overlay-btn.left{left:2px;}
+  .scroll-overlay-btn.right{right:2px;}
+}
+
+/* steps */
+.steps{padding:20px 0 80px;}
+.steps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;}
+.step-card{background:var(--paper);border-radius:var(--radius-m);padding:28px;border:1px solid var(--clay-line);}
+.step-tin{width:46px;height:34px;border-radius:8px;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-family:var(--font-mono);margin-bottom:18px;position:relative;}
+.step-tin::before{content:"";position:absolute;top:-6px;left:8px;right:8px;height:6px;background:var(--turmeric);border-radius:4px 4px 0 0;}
+.step-card h3{font-size:1.15rem;margin-bottom:8px;}
+.step-card p{color:var(--muted);font-size:.95rem;}
+
+/* restaurant listing */
+.page-header{background:var(--ink);color:var(--paper);padding:40px 0 32px;}
+.page-header h1{font-size:2.1rem;}
+.page-header p{color:var(--turmeric);font-family:var(--font-mono);font-size:.85rem;margin-top:6px;}
+.filter-bar{background:var(--paper);border-bottom:1px solid var(--clay-line);position:sticky;top:104px;z-index:30;padding:16px 0;}
+.filter-bar .container{display:flex;flex-wrap:wrap;gap:12px;align-items:center;}
+.filter-chips{display:flex;flex-wrap:wrap;gap:10px;flex:1;}
+.filter-veg{display:flex;align-items:center;gap:10px;font-weight:600;font-size:.9rem;}
+.filter-sort select{border:1.5px solid var(--clay-line);background:var(--paper);border-radius:999px;padding:8px 14px;font-family:var(--font-body);font-weight:600;font-size:.88rem;}
+.restaurant-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:26px;padding:40px 0 80px;}
+.restaurant-card{background:var(--paper);border-radius:var(--radius-m);overflow:hidden;border:1px solid var(--clay-line);box-shadow:var(--shadow-card);transition:transform .15s ease,box-shadow .15s ease;display:flex;flex-direction:column;}
+.restaurant-card:hover{box-shadow:0 14px 30px rgba(214,67,42,.18);transform:translateY(-4px);}
+.restaurant-card img{aspect-ratio:4/2.6;object-fit:cover;}
+.restaurant-card-body{padding:18px 20px 22px;display:flex;flex-direction:column;gap:8px;flex:1;}
+.restaurant-card-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;}
+.restaurant-card h3{font-size:1.15rem;}
+.rating-pill{background:linear-gradient(135deg,var(--curry) 0%,#3a5540 100%);color:var(--paper);font-family:var(--font-mono);font-size:.78rem;border-radius:6px;padding:3px 7px;flex-shrink:0;}
+.restaurant-area{color:var(--muted);font-size:.85rem;}
+.restaurant-tagline{color:var(--muted);font-size:.9rem;}
+.restaurant-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;}
+.tag-mini{font-size:.76rem;font-weight:600;color:var(--muted);border:1px solid var(--clay-line);border-radius:999px;padding:3px 9px;}
+.restaurant-meta{display:flex;justify-content:space-between;margin-top:auto;padding-top:10px;border-top:1px dashed var(--clay-line);font-family:var(--font-mono);font-size:.8rem;color:var(--charcoal);}
+.empty-state{text-align:center;padding:60px 20px;color:var(--muted);grid-column:1/-1;}
+
+/* menu page */
+.restaurant-banner{background:var(--ink);color:var(--paper);position:relative;}
+.restaurant-banner img{width:100%;height:220px;object-fit:cover;opacity:.55;}
+.restaurant-banner-info{position:absolute;bottom:0;left:0;right:0;padding:24px 0 22px;}
+.restaurant-banner-info h1{font-size:2rem;}
+.restaurant-banner-meta{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-family:var(--font-mono);font-size:.85rem;color:var(--turmeric);}
+.menu-toolbar{background:var(--paper);border-bottom:1px solid var(--clay-line);position:sticky;top:104px;z-index:30;padding:14px 0;}
+.menu-toolbar .container{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;}
+.menu-layout{display:grid;grid-template-columns:1fr 320px;gap:40px;padding:36px 0 100px;align-items:start;}
+.menu-category{margin-bottom:36px;}
+.menu-category h2{font-size:1.3rem;margin-bottom:16px;}
+.menu-item{display:grid;grid-template-columns:96px 1fr auto;gap:16px;padding:16px 0;border-bottom:1px solid var(--clay-line);align-items:center;}
+.menu-item img{width:96px;height:76px;object-fit:cover;border-radius:var(--radius-s);}
+.menu-item-name{display:flex;align-items:center;gap:8px;font-weight:600;}
+.menu-item-desc{color:var(--muted);font-size:.87rem;margin-top:4px;}
+.menu-item-price{font-family:var(--font-mono);font-size:.9rem;margin-top:6px;}
+.add-btn{border:1.5px solid var(--chili);color:var(--chili);background:var(--paper);border-radius:var(--radius-s);padding:8px 18px;font-weight:700;}
+.add-btn:hover{background:var(--chili);color:var(--paper);}
+.qty-stepper{display:flex;align-items:center;gap:10px;border:1.5px solid var(--chili);border-radius:var(--radius-s);padding:4px 10px;color:var(--chili);font-family:var(--font-mono);font-weight:700;}
+.qty-stepper button{background:none;border:none;color:inherit;font-size:1rem;width:20px;}
+.order-summary-card{position:sticky;top:172px;background:var(--paper);border:1px solid var(--clay-line);border-radius:var(--radius-m);padding:22px;}
+.order-summary-card h3{font-size:1.05rem;margin-bottom:14px;}
+.summary-line{display:flex;justify-content:space-between;font-size:.92rem;padding:6px 0;}
+.summary-line.total{font-weight:700;border-top:1px dashed var(--clay-line);margin-top:8px;padding-top:12px;}
+.summary-empty{color:var(--muted);font-size:.9rem;}
+.mobile-cart-bar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:45;background:var(--chili);color:var(--paper);padding:14px 20px;align-items:center;justify-content:space-between;font-weight:700;}
+@media (max-width:860px){.menu-layout{grid-template-columns:1fr;}.order-summary-card{display:none;}.mobile-cart-bar.is-visible{display:flex;}}
+
+/* cart */
+.cart-page{padding:44px 0 100px;}
+
+/* checkout */
+.checkout-page{padding:44px 0 100px;}
+.checkout-layout{display:grid;grid-template-columns:1fr 340px;gap:40px;align-items:start;}
+.checkout-card{background:var(--paper);border:1px solid var(--clay-line);border-radius:var(--radius-m);padding:26px;margin-bottom:24px;}
+.checkout-card h3{font-size:1.1rem;margin-bottom:18px;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.form-grid .full{grid-column:1/-1;}
+.form-field{margin-bottom:14px;}
+.form-field label{display:block;font-size:.8rem;font-weight:600;margin-bottom:6px;color:var(--muted);}
+.form-field input,.form-field select{width:100%;border:1.5px solid var(--clay-line);border-radius:var(--radius-s);padding:11px 14px;font-family:var(--font-body);font-size:.92rem;}
+.payment-option{display:flex;align-items:center;gap:14px;border:1.5px solid var(--clay-line);border-radius:var(--radius-s);padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:border-color .15s ease,background .15s ease;}
+.payment-option:hover{border-color:var(--chili);}
+.payment-option.is-selected{border-color:var(--chili);background:rgba(214,67,42,.05);}
+.payment-option input{accent-color:var(--chili);width:18px;height:18px;}
+.payment-option .pay-icon{width:36px;height:36px;border-radius:50%;background:var(--paper-soft);display:grid;place-items:center;font-size:1.1rem;flex-shrink:0;}
+.payment-option .pay-label{font-weight:600;}
+.payment-option .pay-sub{font-size:.8rem;color:var(--muted);}
+.checkout-summary{position:sticky;top:104px;}
+.form-error{color:var(--chili);font-size:.82rem;margin-top:6px;display:none;}
+.form-error.is-visible{display:block;}
+.card-details-form{margin-top:16px;padding-top:16px;border-top:1px dashed var(--clay-line);}
+.cart-layout{display:grid;grid-template-columns:1fr 340px;gap:40px;align-items:start;}
+.cart-restaurant-name{font-family:var(--font-display);font-size:1.4rem;margin-bottom:18px;}
+.cart-line{display:grid;grid-template-columns:1fr auto auto;gap:18px;align-items:center;padding:16px 0;border-bottom:1px solid var(--clay-line);}
+.cart-line-name{font-weight:600;}
+.cart-line-price{color:var(--muted);font-family:var(--font-mono);font-size:.85rem;}
+.cart-line-total{font-family:var(--font-mono);min-width:64px;text-align:right;}
+.remove-btn{background:none;border:none;color:var(--chili);font-size:.8rem;font-weight:700;text-decoration:underline;margin-top:4px;}
+.receipt{background:var(--paper);border-radius:var(--radius-s);padding:26px 24px;position:relative;box-shadow:var(--shadow-card);border-top:4px solid transparent;border-image:linear-gradient(90deg,var(--chili),var(--saffron)) 1;}
+.receipt::before,.receipt::after{content:"";position:absolute;left:0;right:0;height:14px;background-image:radial-gradient(circle,var(--paper-soft) 7px,transparent 7.5px);background-size:22px 22px;background-position:-6px center;}
+.receipt::before{top:-7px;}
+.receipt::after{bottom:-7px;transform:rotate(180deg);}
+.receipt h3{font-family:var(--font-mono);font-size:1rem;text-transform:uppercase;letter-spacing:.05em;margin-bottom:16px;text-align:center;}
+.receipt .summary-line{font-family:var(--font-mono);font-size:.88rem;}
+.receipt .summary-line.total{font-size:1.05rem;}
+.empty-cart{text-align:center;padding:80px 20px;}
+.empty-cart .tiffin{transform:scale(.85);opacity:.7;margin-bottom:20px;}
+
+/* confirmation */
+.confirmation-page{padding:70px 0 100px;display:flex;justify-content:center;}
+.ticket{max-width:480px;width:100%;background:var(--paper);border-radius:var(--radius-m);padding:40px 34px;text-align:center;position:relative;box-shadow:var(--shadow-card);border-top:5px solid transparent;border-image:linear-gradient(90deg,var(--chili),var(--saffron),var(--plum)) 1;}
+.stamp{display:inline-block;border:3px solid var(--curry);color:var(--curry);font-family:var(--font-mono);font-weight:700;padding:8px 18px;border-radius:8px;transform:rotate(-6deg);margin-bottom:18px;letter-spacing:.04em;background:linear-gradient(135deg,rgba(76,107,79,.08),rgba(76,107,79,.02));}
+.ticket h1{font-size:1.7rem;margin-bottom:8px;}
+.ticket .order-id{font-family:var(--font-mono);color:var(--muted);margin-bottom:24px;}
+.ticket-list{text-align:left;border-top:1px dashed var(--clay-line);border-bottom:1px dashed var(--clay-line);padding:18px 0;margin-bottom:20px;}
+.ticket-list .summary-line{font-family:var(--font-mono);font-size:.88rem;}
+
+.disclaimer-note{background:var(--paper);border:1px dashed var(--clay-line);border-radius:var(--radius-s);padding:14px 18px;font-size:.82rem;color:var(--muted);margin:0 0 30px;}
+
+/* toast */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:linear-gradient(135deg,var(--curry) 0%,#3a5540 100%);color:var(--paper);padding:14px 22px;border-radius:999px;box-shadow:0 10px 30px rgba(31,23,18,.35);display:flex;align-items:center;gap:10px;font-weight:600;font-size:.92rem;opacity:0;transition:opacity .25s ease,transform .25s ease;z-index:200;}
+.toast.is-visible{opacity:1;transform:translateX(-50%) translateY(0);}
+.toast-icon{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:.8rem;}
+
+/* sign in / sign up */
+.auth-page{padding:60px 20px 100px;display:flex;justify-content:center;}
+.auth-card{max-width:420px;width:100%;background:var(--paper);border-radius:var(--radius-m);padding:36px 34px;text-align:center;box-shadow:var(--shadow-card);}
+.auth-card h1{font-size:1.6rem;margin-bottom:8px;}
+.auth-sub{color:var(--muted);font-size:.9rem;margin-bottom:26px;}
+.demo-note{font-size:.8rem;color:var(--muted);margin-bottom:16px;}
+.demo-note a{color:var(--chili);font-weight:600;text-decoration:underline;}
+.oauth-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;border:1.5px solid var(--clay-line);background:var(--paper);border-radius:var(--radius-s);padding:12px;font-weight:600;font-size:.92rem;margin-bottom:12px;}
+.oauth-btn:hover{border-color:var(--ink);}
+.oauth-icon{width:20px;height:20px;border-radius:50%;color:var(--paper);font-family:var(--font-mono);font-size:.72rem;font-weight:700;display:grid;place-items:center;flex-shrink:0;}
+.oauth-icon.google{background:linear-gradient(135deg,var(--chili),var(--turmeric));}
+.oauth-icon.github{background:#1f1712;}
+.oauth-icon.linkedin{background:#0a66c2;}
+.auth-divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:.78rem;margin-bottom:18px;}
+.auth-divider::before,.auth-divider::after{content:"";flex:1;height:1px;background:var(--clay-line);}
+.auth-field{display:block;text-align:left;margin-bottom:18px;}
+.auth-field span{display:block;font-size:.8rem;font-weight:600;margin-bottom:6px;color:var(--muted);}
+.auth-field input{width:100%;border:1.5px solid var(--clay-line);border-radius:var(--radius-s);padding:11px 14px;font-family:var(--font-body);font-size:.92rem;}
+.auth-switch{margin-top:20px;font-size:.88rem;color:var(--muted);}
+.auth-switch a{color:var(--chili);font-weight:700;}
+.auth-back{display:inline-block;margin-top:14px;font-size:.82rem;color:var(--muted);}
+.auth-back:hover{color:var(--chili);}
+
+@media (max-width:900px){
+  .hero .container{grid-template-columns:1fr;}
+  .tiffin{order:-1;transform:scale(.85);}
+  .steps-grid{grid-template-columns:1fr;}
+  .cart-layout{grid-template-columns:1fr;}
+  .stats-strip .container{grid-template-columns:1fr;}
+  .stat{border-left:none;border-top:1px dashed var(--clay-line);}
+  .stat:first-child{border-top:none;}
+}
+@media (max-width:600px){
+  .menu-item{grid-template-columns:72px 1fr;}
+  .menu-item img{width:72px;height:60px;}
+  .menu-item-price{grid-column:2;}
+}
+</style>
+</head>
+<body>
+
+<div id="sticky-header">
+<nav class="site-nav">
+  <div class="container">
+    <a href="#/" class="brand"><span class="brand-mark">●</span> Tadka</a>
+    <button class="nav-toggle" data-nav-toggle aria-label="Menu" aria-expanded="false">☰</button>
+    <div class="nav-links">
+      <a href="#/" data-nav="/">Home</a>
+      <a href="#/restaurants" data-nav="/restaurants">Restaurants</a>
+      <a href="#/cart" class="cart-link" data-nav="/cart">Cart <span class="cart-badge" data-cart-count hidden>0</span></a>
+      <div data-auth-slot></div>
+    </div>
+  </div>
+</nav>
+</div>
+
+<main id="app"></main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-columns">
+      <div class="footer-col">
+        <span class="brand"><span class="brand-mark">●</span> Tadka</span>
+        <p style="margin-top:14px;">Bangalore's kitchens, delivered. A student project built for the Tap Academy frontend assignment — not a real ordering service.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#/">About Tadka</a></li>
+          <li><a href="#/">Careers</a></li>
+          <li><a href="#/">Team</a></li>
+          <li><a href="#/cart">Cart</a></li>
+          <li><a href="#/confirmation">Your orders</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>For restaurants</h4>
+        <ul>
+          <li><a href="#/">Partner with us</a></li>
+          <li><a href="#/">Apps for you</a></li>
+          <li><a href="#/">Point of Sale</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Learn more</h4>
+        <ul>
+          <li><a href="#/">Privacy</a></li>
+          <li><a href="#/">Terms</a></li>
+          <li><a href="#/">Help &amp; support</a></li>
+          <li><a href="#" id="footer-clerk-settings">Clerk settings</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Popular restaurants</h4>
+        <ul>
+          <li><a href="#/menu/mtr-mavalli">MTR — Mavalli Tiffin Room</a></li>
+          <li><a href="#/menu/meghana-foods">Meghana Foods</a></li>
+          <li><a href="#/menu/empire-indiranagar">Empire Restaurant</a></li>
+          <li><a href="#/menu/corner-house">Corner House</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-social">
+        <a href="#/" aria-label="Instagram">IG</a>
+        <a href="#/" aria-label="Twitter">X</a>
+        <a href="#/" aria-label="LinkedIn">in</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<div id="modal-root"></div>
+
+<script>
+/* ==================================================================
+   TADKA — app.js (single file: data, cart, auth, router, views)
+   ================================================================== */
+
+/* ---------- 1. DATA ----------------------------------------------
+   Restaurant names + neighbourhoods are real, well-known Bangalore
+   eateries (researched on the web) used here purely for realism in
+   a student project. Menus, prices, ratings and delivery times are
+   invented for the demo and are NOT the businesses' actual menus —
+   this app has no affiliation with any of them. See the disclaimer
+   banner on the restaurant listing page.
+------------------------------------------------------------------- */
+const RESTAURANTS = [
+  {
+    id: "mtr-mavalli",
+    name: "MTR — Mavalli Tiffin Room",
+    area: "Lalbagh Road",
+    tagline: "Bangalore's 1924 breakfast institution.",
+    cuisines: ["South Indian", "Pure Veg"],
+    rating: 4.6, deliveryMins: 25, costForTwo: 250, pureVeg: true,
+    img: "https://images.pexels.com/photos/32229637/pexels-photo-32229637.png?auto=compress&cs=tinysrgb&w=800",
+    menu: [
+      { category: "Tiffin", items: [
+        { id: "mtr-1", name: "Rava Idli", desc: "Steamed semolina cakes, ghee-roasted cashew.", price: 90, veg: true, img: "https://images.pexels.com/photos/31199041/pexels-photo-31199041.jpeg?auto=compress&cs=tinysrgb&w=600" },
+        { id: "mtr-2", name: "Masala Dosa", desc: "Crisp rice crepe, spiced potato filling.", price: 120, veg: true, img: "https://images.pexels.com/photos/32229637/pexels-photo-32229637.png?auto=compress&cs=tinysrgb&w=600" },
+        { id: "mtr-3", name: "Rawa Dosa", desc: "Lacy semolina crepe, extra crisp edges.", price: 130, veg: true, img: "https://images.pexels.com/photos/38201890/pexels-photo-38201890.png?auto=compress&cs=tinysrgb&w=600" },
+        { id: "mtr-7", name: "Vermicelli Upma", desc: "Semiya, mustard tempering, curry leaf.", price: 100, veg: true, img: "https://images.pexels.com/photos/37867687/pexels-photo-37867687.jpeg?auto=compress&cs=tinysrgb&w=600" },
+        { id: "mtr-8", name: "Mysore Bonda", desc: "Deep-fried lentil fritters, coconut chutney.", price: 80, veg: true, img: "https://images.pexels.com/photos/20395267/pexels-photo-20395267.jpeg?auto=compress&cs=tinysrgb&w=600" },
+      ]},
+      { category: "Mains", items: [
+        { id: "mtr-4", name: "Bisi Bele Bath", desc: "Rice, lentils, tamarind, vegetables.", price: 140, veg: true, img: "https://images.pexels.com/photos/4224314/pexels-photo-4224314.jpeg?auto=compress&cs=tinysrgb&w=600" },
+        { id: "mtr-5", name: "Kesari Bath", desc: "Semolina sweet, saffron, cashew.", price: 70, veg: true, img: "https://images.pexels.com/photos/36551398/pexels-photo-36551398.jpeg?auto=compress&cs=tinysrgb&w=600" },
+      ]},
+      { category: "Beverages", items: [
+        { id: "mtr-6", name: "Filter Coffee", desc: "Decoction, frothed milk, steel tumbler.", price: 40, veg: true, img: "https://images.pexels.com/photos/21628240/pexels-photo-21628240.jpeg?auto=compress&cs=tinysrgb&w=600" },
+      ]},
+    ],
+  },
+  {
+    id: "vidyarthi-bhavan",
+    name: "Vidyarthi Bhavan",
+    area: "Basavanagudi",
+    tagline: "Legendary benne (butter) masala dosa since 1943.",
+    cuisines: ["South Indian", "Pure Veg"],
+    rating: 4.7, deliveryMins: 27, costForTwo: 150, pureVeg: true,
+    img: "https://images.pexels.com/photos/31199041/pexels-photo-31199041.jpeg?auto=compress&cs=tinysrgb&w=800",
+    menu: [
+      { category: "Tiffin", items: [
+        { id: "vb-1", name: "Benne Masala Dosa", desc: "Butter-soaked, crisp, classic potato palya.", price: 110, veg: true, img: "https://images.pexels.com/photos/20422138/pexels-photo-20422138.jpeg?auto=compress&cs=tinysrgb&w=600" },
+        { id: "vb-2", name: "Khali Dosa", desc: "Plain dosa, kempu chutney lining.", price: 80, veg: true, img: "https://images.pexels.com/photos/35351659/pexels-photo-35351659.jpeg?auto=compress&cs=tinysrgb&w=600" },
+        { id: "vb-3", name: "Idli Vada Combo", desc: "Steamed idli, crisp vada, sambar.", price: 90, veg: true, img: "https://images.pexels.com/photos/37867687/pexels-photo-37867687.jpeg?auto=compress&cs=tinysrgb&w=600" },
+        { id: "vb-5", name: "Chow Chow Bath", desc: "Kesari and uppittu, served together.", price: 90, veg: true, img: "https://images.pexels.com/photos/31199041/pexels-photo-31199041.jpeg?auto=compress&cs=tinysrgb&w=600" },
+        { id: "vb-6", name: "Mysore Pak", desc: "Ghee-rich gram flour sweet.", price: 70, veg: true, img: "https://images.pexels.com/photos/36551398/pexels-photo-36551398.jpeg?auto=compress&cs=tinysrgb&w=600" },
+      ]},
+      { category: "Beverages", items: [
+        { id: "vb-4", name: "Filter Coffee", desc: "Strong decoction, frothed milk.", price: 35, veg: true, img: "https://images.pexels.com/photos/21628240/pexels-photo-21628240.jpeg?auto=compress&cs=tinysrgb&w=600" },
+      ]},
+    ],
+  },
+  {
+    id: "rajdhani-thali",
+    name: "Rajdhani Thali",
+    area: "Indiranagar",
+    tagline: "Unlimited Rajasthani-Gujarati thali.",
+    cuisines: ["North Indian", "Pure Veg", "Thali"],
+    rating: 4.4, deliveryMins: 32, costForTwo: 700, pureVeg: true,
+    img: "https://images.pexels.com/photos/9419194/pexels-photo-9419194.jpeg?auto=compress&cs=tinysrgb&w=800",
+    menu: [
+      { category: "Thali", items: [
+        { id: "rt-1", name: "Rajdhani Special Thali", desc: "Dal, kadhi, 3 sabzi, roti, rice, dessert.", price: 449, veg: true, img: "https://images.pexels.com/photos/941869/pexels-photo-941869.jpeg?auto=compress&cs=tinysrgb&w=600" },
+        { id: "rt-2", name: "Dal Baati Churma", desc: "Baked wheat dumplings, ghee, jaggery churma.", price: 220, veg: true, img: "https://images.pexels.com/photos/9419194/pexels-photo-9419194.jpeg?auto=compress&cs=tinysrgb&w=600" },
+      ]},
+      { category: "Starters", items: [
+        { id: "rt-3", name: "Khaman Dhokla", desc: "Steamed gram-flour cake, tempered mustard.", price: 120, veg: true, img: "https://images.pexels.com/photos/31199041/pexels-photo-31199041.jpeg?auto=compress&cs=tinysrgb&w=600" },
+        { id: "rt-5", name: "Gujarati Kadhi", desc: "Yoghurt-gram flour curry, curry leaf tempering.", price: 130, veg: true, img: "https://images.pexels.com/photos/12737805/pexels-photo-12737805.jpeg?auto=compress&cs=tinysrgb&w=600" },
+        { id: "rt-6", name: "Papad Basket", desc: "Roasted or fried, assorted lentil papad.", price: 40, veg: true, img: "https://images.pexels.com/photos/29631468/pexels-photo-29631468.jpeg?auto=compress&cs=tinysrgb&w=600" },
+        { id: "rt-7", name: "Pani Puri", desc: "Crisp puris, tangy-spiced water, potato filling.", price: 90, veg: true, img: "https://images.pexels.com/photos/13063312/pexels-photo-13063312.jpeg?auto=compress&cs=tinysrgb&w=600" },
+      ]},
+      { category: "Beverages", items: [
+        { id: "rt-4", name: "Masala Chaas", desc: "Spiced buttermilk, curry leaf.", price: 60, veg: true, img: "https://images.pexels.com/photos/21628240/pexels-photo-21628240.jpeg?auto=compress&cs=tinysrgb&w=600" },
+      ]},
+    ],
+  },
+  {
+    id: "gramin",
+    name: "Gramin",
+    area: "Koramangala",
+    tagline: "Village-style North Indian, pure veg.",
+    cuisines: ["North Indian", "Pure Veg"],
+    rating: 4.3, deliveryMins: 30, costForTwo: 500, pureVeg: true,
+    img: "https://images.pexels.com/photos/614692/pexels-photo-614692.jpeg?auto=compress&cs=tinysrgb&w=800",
+    menu: [
+      { category: "Starters", items: [
+        { id: "gr-1", name: "Paneer Koliwada", desc: "Crisp-fried spiced cottage cheese.", price: 240, veg: true, img: "https://images.pexels.com/photos/30858402/pexels-photo-30858402.jpeg?auto=compress&cs=tinysrgb&w=600" },
+        { id: "gr-2", name: "Hara Bhara Kebab", desc: "Spinach-pea patties, mint chutney.", price: 200, veg: true, img: "https://images.pexels.com/photos/33430558/pexels-photo-33430558.jpeg?auto=compress&cs=tinysrgb&w=600" },
+        { id: "gr-6", name: "Paneer Tikka", desc: "Charcoal-smoked cottage cheese, bell pepper.", price: 240, veg: true, img: "https://images.pexels.com/photos/614692/pexels-photo-614692.jpeg?auto=compress&cs=tinysrgb&w=600" },
+      ]},
+      { category: "Mains", items: [
+        { id: "gr-3", name: "Bhindi Rajasthani", desc: "Okra, dry-spiced, Marwari style.", price: 210, veg: true, img: "https://images.pexels.com/photos/20395267/pexels-photo-20395267.jpeg?auto=compress&cs=tinysrgb&w=600" },
+        { id: "gr-4", name: "Dal Makhani", desc: "Black lentils, slow-simmered, cream.", price: 220, veg: true, img: "https://images.pexels.com/photos/12737805/pexels-photo-12737805.jpeg?auto=compress&cs=tinysrgb&w=600" },
+        { id: "gr-7", name: "Jeera Rice", desc: "Cumin-tempered basmati.", price: 160, veg: true, img: "https://images.pexels.com/photos/12392831/pexels-photo-12392831.jpeg?auto=compress&cs=tinysrgb&w=600" },
+        { id: "gr-8", name: "Malai Kofta", desc: "Fried paneer dumplings, creamy tomato gravy.", price: 250, veg: true, img: "https://images.pexels.com/photos/9609837/pexels-photo-9609837.jpeg?auto=compress&cs=tinysrgb&w=600" },
+      ]},
+      { category: "Breads", items: [
+        { id: "gr-5", name: "Butter Kulcha", desc: "Tandoor-fired, brushed with butter.", price: 65, veg: true, img: "https://images.pexels.com/photos/9419194/pexels-photo-9419194.jpeg?auto=compress&cs=tinysrgb&w=600" },
+      ]},
+    ],
+  },
+  {
+    id: "empire-indiranagar",
+    name: "Empire Restaurant",
+    area: "Indiranagar",
+    tagline: "24-hour Bangalore favourite since 1966.",
+    cuisines: ["Kebabs", "Biryani", "Mughlai"],
+    rating: 4.2, deliveryMins: 35, costForTwo: 450, pureVeg: false,
+    img: "https://images.pexels.com/photos/29685054/pexels-photo-29685054.jpeg?auto=compress&cs=tinysrgb&w=800",
+    menu: [
+      { category: "Starters", items: [
+        { id: "em-1", name: "Chicken 65", desc: "Deep-fried, curry-leaf tempered.", price: 230, veg: false, img: "https://images.pexels.com/photos/5618848/pexels-photo-5618848.jpeg?auto=compress&cs=tinysrgb&w=600" },
+        { id: "em-2", name: "Kothu Parotta", desc: "Shredded parotta, egg, minced masala.", price: 200, veg: false, img: "https://images.pexels.com/photos/2347311/pexels-photo-2347311.jpeg?auto=compress&cs=tinysrgb&w=600" },
+      ]},
+      { category: "Mains", items: [
+        { id: "em-3", name: "Empire Chicken Biryani", desc: "Signature dum biryani, raita.", price: 260, veg: false, img: "https://images.pexels.com/photos/4224314/pexels-photo-4224314.jpeg?auto=compress&cs=tinysrgb&w=600" },
+        { id: "em-4", name: "Malabar Chicken Curry", desc: "Coconut-based, coastal spice.", price: 240, veg: false, img: "https://images.pexels.com/photos/36460902/pexels-photo-36460902.jpeg?auto=compress&cs=tinysrgb&w=600" },
+        { id: "em-6", name: "Butter Chicken", desc: "Tomato-cashew gravy, a slick of butter.", price: 270, veg: false, img: "https://images.pexels.com/photos/29685054/pexels-photo-29685054.jpeg?auto=compress&cs=tinysrgb&w=600" },
+      ]},
+      { category: "Breads", items: [
+        { id: "em-5", name: "Kerala Parotta", desc: "Flaky, layered, hand-tossed.", price: 45, veg: true, img: "https://images.pexels.com/photos/9419194/pexels-photo-9419194.jpeg?auto=compress&cs=tinysrgb&w=600" },
+      ]},
+      { category: "Also on the side", items: [
+        { id: "em-7", name: "Paneer Tikka", desc: "Charcoal-smoked cottage cheese skewers.", price: 230, veg: true, img: "https://images.pexels.com/photos/614692/pexels-photo-614692.jpeg?auto=compress&cs=tinysrgb&w=600" },
+        { id: "em-8", name: "Dal Fry", desc: "Yellow lentils, tempered garlic and cumin.", price: 170, veg: true, img: "https://images.pexels.com/photos/9609837/pexels-photo-9609837.jpeg?auto=compress&cs=tinysrgb&w=600" },
+      ]},
+    ],
+  },
+  {
+    id: "meghana-foods",
+    name: "Meghana Foods",
+    area: "Koramangala",
+    tagline: "Andhra-style biryani, city-wide favourite.",
+    cuisines: ["Biryani", "Andhra"],
+    rating: 4.5, deliveryMins: 33, costForTwo: 400, pureVeg: false,
+    img: "https://images.pexels.com/photos/4224314/pexels-photo-4224314.jpeg?auto=compress&cs=tinysrgb&w=800",
+    menu: [
+      { category: "Biryani", items: [
+        { id: "mg-1", name: "Boneless Chicken Biryani", desc: "Meghana's signature, Andhra masala.", price: 280, veg: false, img: "https://images.pexels.com/photos/4224314/pexels-photo-4224314.jpeg?auto=compress&cs=tinysrgb&w=600" },
+        { id: "mg-2", name: "Mutton Biryani", desc: "Slow dum-cooked, seeraga samba rice.", price: 340, veg: false, img: "https://images.pexels.com/photos/16229982/pexels-photo-16229982.jpeg?auto=compress&cs=tinysrgb&w=600" },
+        { id: "mg-3", name: "Veg Biryani", desc: "Mixed vegetables, aromatic masala.", price: 220, veg: true, img: "https://images.pexels.com/photos/12392831/pexels-photo-12392831.jpeg?auto=compress&cs=tinysrgb&w=600" },
+      ]},
+      { category: "Sides", items: [
+        { id: "mg-4", name: "Andhra Chicken Curry", desc: "Fiery red chilli, coastal spice.", price: 260, veg: false, img: "https://images.pexels.com/photos/36460902/pexels-photo-36460902.jpeg?auto=compress&cs=tinysrgb&w=600" },
+        { id: "mg-5", name: "Mirchi Ka Salan", desc: "Peanut-sesame gravy, green chilli.", price: 150, veg: true, img: "https://images.pexels.com/photos/9609837/pexels-photo-9609837.jpeg?auto=compress&cs=tinysrgb&w=600" },
+        { id: "mg-6", name: "Chilli Garlic Chicken", desc: "Dry-tossed, roasted garlic, curry leaf.", price: 250, veg: false, img: "https://images.pexels.com/photos/5618848/pexels-photo-5618848.jpeg?auto=compress&cs=tinysrgb&w=600" },
+        { id: "mg-7", name: "Kaju Curry", desc: "Cashew-based rich gravy.", price: 220, veg: true, img: "https://images.pexels.com/photos/28674560/pexels-photo-28674560.jpeg?auto=compress&cs=tinysrgb&w=600" },
+      ]},
+    ],
+  },
+  {
+    id: "china-pearl",
+    name: "China Pearl",
+    area: "Koramangala",
+    tagline: "Old-school Chinese, cult following.",
+    cuisines: ["Chinese", "Indo-Chinese"],
+    rating: 4.1, deliveryMins: 34, costForTwo: 500, pureVeg: false,
+    img: "https://images.pexels.com/photos/2347311/pexels-photo-2347311.jpeg?auto=compress&cs=tinysrgb&w=800",
+    menu: [
+      { category: "Starters", items: [
+        { id: "cp-1", name: "Chilli Chicken", desc: "Dry-tossed, capsicum, soy-chilli glaze.", price: 260, veg: false, img: "https://images.pexels.com/photos/5618848/pexels-photo-5618848.jpeg?auto=compress&cs=tinysrgb&w=600" },
+        { id: "cp-2", name: "Crispy Corn Manchurian", desc: "Batter-fried corn, sweet-spicy glaze.", price: 220, veg: true, img: "https://images.pexels.com/photos/29631468/pexels-photo-29631468.jpeg?auto=compress&cs=tinysrgb&w=600" },
+      ]},
+      { category: "Mains", items: [
+        { id: "cp-3", name: "Hakka Noodles", desc: "Wok-tossed, julienned vegetables.", price: 210, veg: true, img: "https://images.pexels.com/photos/2347311/pexels-photo-2347311.jpeg?auto=compress&cs=tinysrgb&w=600" },
+        { id: "cp-4", name: "Chicken Fried Rice", desc: "Wok-seared rice, egg ribbons.", price: 230, veg: false, img: "https://images.pexels.com/photos/9609859/pexels-photo-9609859.jpeg?auto=compress&cs=tinysrgb&w=600" },
+        { id: "cp-5", name: "Veg Manchurian Gravy", desc: "Fried veg balls, soy-garlic gravy.", price: 210, veg: true, img: "https://images.pexels.com/photos/12737805/pexels-photo-12737805.jpeg?auto=compress&cs=tinysrgb&w=600" },
+        { id: "cp-6", name: "Spring Rolls", desc: "Crisp-fried, vegetable filling.", price: 190, veg: true, img: "https://images.pexels.com/photos/20395267/pexels-photo-20395267.jpeg?auto=compress&cs=tinysrgb&w=600" },
+        { id: "cp-7", name: "Gobi Manchurian", desc: "Crisp-fried cauliflower, tangy Manchurian glaze.", price: 200, veg: true, img: "https://images.pexels.com/photos/35071824/pexels-photo-35071824.jpeg?auto=compress&cs=tinysrgb&w=600" },
+      ]},
+      { category: "Rice & Noodles", items: [
+        { id: "cp-8", name: "Veg Fried Rice", desc: "Wok-seared rice, mixed vegetables.", price: 190, veg: true, img: "https://images.pexels.com/photos/16229982/pexels-photo-16229982.jpeg?auto=compress&cs=tinysrgb&w=600" },
+        { id: "cp-9", name: "Egg Fried Rice", desc: "Wok-seared rice, scrambled egg ribbons.", price: 210, veg: false, img: "https://images.pexels.com/photos/36460902/pexels-photo-36460902.jpeg?auto=compress&cs=tinysrgb&w=600" },
+        { id: "cp-10", name: "Egg Noodles", desc: "Wok-tossed noodles, egg ribbons, spring onion.", price: 210, veg: false, img: "https://images.pexels.com/photos/941869/pexels-photo-941869.jpeg?auto=compress&cs=tinysrgb&w=600" },
+        { id: "cp-11", name: "Egg Omelette", desc: "Street-style folded omelette, onion, chilli.", price: 90, veg: false, img: "https://images.pexels.com/photos/9419194/pexels-photo-9419194.jpeg?auto=compress&cs=tinysrgb&w=600" },
+      ]},
+    ],
+  },
+  {
+    id: "corner-house",
+    name: "Corner House",
+    area: "MG Road",
+    tagline: "Home of the Death By Chocolate sundae.",
+    cuisines: ["Desserts", "Beverages", "Pure Veg"],
+    rating: 4.6, deliveryMins: 20, costForTwo: 200, pureVeg: true,
+    img: "https://images.pexels.com/photos/8713090/pexels-photo-8713090.jpeg?auto=compress&cs=tinysrgb&w=800",
+    menu: [
+      { category: "Sundaes", items: [
+        { id: "ch-1", name: "Death By Chocolate", desc: "Dark chocolate cake, hot fudge, ice cream.", price: 180, veg: true, img: "https://images.pexels.com/photos/8713090/pexels-photo-8713090.jpeg?auto=compress&cs=tinysrgb&w=600" },
+        { id: "ch-2", name: "Gooseberry Falls Sundae", desc: "Fruit compote, vanilla, wafer.", price: 150, veg: true, img: "https://images.pexels.com/photos/16560507/pexels-photo-16560507.jpeg?auto=compress&cs=tinysrgb&w=600" },
+        { id: "ch-4", name: "Jalebi Rabri", desc: "Crisp jalebi, sweetened condensed milk.", price: 140, veg: true, img: "https://images.pexels.com/photos/36551398/pexels-photo-36551398.jpeg?auto=compress&cs=tinysrgb&w=600" },
+      ]},
+      { category: "Beverages", items: [
+        { id: "ch-3", name: "Cold Coffee", desc: "Espresso, milk, whipped cream.", price: 110, veg: true, img: "https://images.pexels.com/photos/21628240/pexels-photo-21628240.jpeg?auto=compress&cs=tinysrgb&w=600" },
+      ]},
+    ],
+  },
+  {
+    id: "ctr-malleswaram",
+    name: "CTR (Shri Sagar)",
+    area: "Malleswaram",
+    tagline: "The other legendary benne dosa, since 1920.",
+    cuisines: ["South Indian", "Pure Veg"],
+    rating: 4.5, deliveryMins: 29, costForTwo: 160, pureVeg: true,
+    img: "https://images.pexels.com/photos/32229637/pexels-photo-32229637.png?auto=compress&cs=tinysrgb&w=800",
+    menu: [
+      { category: "Tiffin", items: [
+        { id: "ctr-1", name: "Benne Dosa", desc: "Thick, butter-crisped, coconut chutney.", price: 100, veg: true, img: "https://images.pexels.com/photos/20422133/pexels-photo-20422133.jpeg?auto=compress&cs=tinysrgb&w=600" },
+        { id: "ctr-2", name: "Set Dosa", desc: "Soft, spongy, stacked in threes.", price: 90, veg: true, img: "https://images.pexels.com/photos/38201893/pexels-photo-38201893.png?auto=compress&cs=tinysrgb&w=600" },
+        { id: "ctr-5", name: "Idli Vada", desc: "Steamed idli, crisp vada, sambar.", price: 85, veg: true, img: "https://images.pexels.com/photos/37867687/pexels-photo-37867687.jpeg?auto=compress&cs=tinysrgb&w=600" },
+        { id: "ctr-6", name: "Uddina Vada", desc: "Urad dal doughnuts, coconut chutney.", price: 75, veg: true, img: "https://images.pexels.com/photos/31199041/pexels-photo-31199041.jpeg?auto=compress&cs=tinysrgb&w=600" },
+        { id: "ctr-3", name: "Kesari Bath", desc: "Semolina sweet, saffron, cashew.", price: 60, veg: true, img: "https://images.pexels.com/photos/36551398/pexels-photo-36551398.jpeg?auto=compress&cs=tinysrgb&w=600" },
+      ]},
+      { category: "Beverages", items: [
+        { id: "ctr-4", name: "Filter Coffee", desc: "Strong decoction, frothed milk.", price: 35, veg: true, img: "https://images.pexels.com/photos/21628240/pexels-photo-21628240.jpeg?auto=compress&cs=tinysrgb&w=600" },
+      ]},
+    ],
+  },
+  {
+    id: "nagarjuna",
+    name: "Nagarjuna",
+    area: "Residency Road",
+    tagline: "Fiery Andhra spice, not for the faint-hearted.",
+    cuisines: ["Andhra", "Biryani"],
+    rating: 4.3, deliveryMins: 36, costForTwo: 450, pureVeg: false,
+    img: "https://images.pexels.com/photos/4224314/pexels-photo-4224314.jpeg?auto=compress&cs=tinysrgb&w=800",
+    menu: [
+      { category: "Starters", items: [
+        { id: "ng-1", name: "Andhra Chicken Fry", desc: "Dry-roasted, curry leaf, red chilli.", price: 250, veg: false, img: "https://images.pexels.com/photos/5618848/pexels-photo-5618848.jpeg?auto=compress&cs=tinysrgb&w=600" },
+        { id: "ng-2", name: "Gongura Mutton", desc: "Sorrel-leaf gravy, tangy and fiery.", price: 320, veg: false, img: "https://images.pexels.com/photos/36460902/pexels-photo-36460902.jpeg?auto=compress&cs=tinysrgb&w=600" },
+      ]},
+      { category: "Biryani", items: [
+        { id: "ng-3", name: "Nagarjuna Chicken Biryani", desc: "Andhra-style, seeraga samba rice.", price: 270, veg: false, img: "https://images.pexels.com/photos/4224314/pexels-photo-4224314.jpeg?auto=compress&cs=tinysrgb&w=600" },
+        { id: "ng-4", name: "Bagara Baingan", desc: "Peanut-sesame stuffed brinjal curry.", price: 190, veg: true, img: "https://images.pexels.com/photos/28674560/pexels-photo-28674560.jpeg?auto=compress&cs=tinysrgb&w=600" },
+        { id: "ng-5", name: "Pulihora", desc: "Tamarind rice, peanut, curry leaf.", price: 150, veg: true, img: "https://images.pexels.com/photos/12392831/pexels-photo-12392831.jpeg?auto=compress&cs=tinysrgb&w=600" },
+        { id: "ng-6", name: "Bendakaya Fry", desc: "Andhra-style okra, dry roasted.", price: 180, veg: true, img: "https://images.pexels.com/photos/20395267/pexels-photo-20395267.jpeg?auto=compress&cs=tinysrgb&w=600" },
+      ]},
+    ],
+  },
+];
+
+const ALL_CUISINES = [...new Set(RESTAURANTS.flatMap(r => r.cuisines))].sort();
+const getRestaurantById = id => RESTAURANTS.find(r => r.id === id) || null;
+const findMenuItem = (restaurant, itemId) => {
+  for (const section of restaurant.menu) {
+    const found = section.items.find(i => i.id === itemId);
+    if (found) return found;
+  }
+  return null;
+};
+
+/** Dishes shown directly on the homepage, Swiggy/Zomato "popular near you" style —
+    each points at a real menu item so Add-to-cart uses the same Cart.add() as the
+    menu page. Photos are real Pexels stock photos matched to each dish. */
+const POPULAR_DISHES = [
+  { restaurantId: "mtr-mavalli", itemId: "mtr-2" },
+  { restaurantId: "meghana-foods", itemId: "mg-1" },
+  { restaurantId: "empire-indiranagar", itemId: "em-6" },
+  { restaurantId: "gramin", itemId: "gr-6" },
+  { restaurantId: "china-pearl", itemId: "cp-3" },
+  { restaurantId: "corner-house", itemId: "ch-1" },
+].map(({ restaurantId, itemId }) => {
+  const restaurant = getRestaurantById(restaurantId);
+  const item = findMenuItem(restaurant, itemId);
+  return { ...item, restaurantId, restaurantName: restaurant.name };
+});
+
+/* ---------- 2. CART STORE ------------------------------------------
+   Single-restaurant cart, persisted to localStorage so it survives
+   a refresh. Fires a "cart:change" event any page can listen for.
+------------------------------------------------------------------- */
+const CART_KEY = "tadka_cart_v2";
+const FEES = { delivery: 40, deliveryFreeAbove: 499, platform: 6, gstRate: 0.05 };
+
+const Cart = {
+  _read() {
+    try {
+      const raw = localStorage.getItem(CART_KEY);
+      const parsed = raw ? JSON.parse(raw) : null;
+      return parsed && parsed.items ? parsed : { restaurantId: null, items: {} };
+    } catch { return { restaurantId: null, items: {} }; }
+  },
+  _write(state) { localStorage.setItem(CART_KEY, JSON.stringify(state)); document.dispatchEvent(new CustomEvent("cart:change")); },
+  get() { return Cart._read(); },
+  add(restaurantId, itemId) {
+    const state = Cart._read();
+    if (state.restaurantId && state.restaurantId !== restaurantId) {
+      if (!confirm("Your dabba has items from another kitchen. Start a new order and clear the current cart?")) return false;
+      state.items = {};
+    }
+    state.restaurantId = restaurantId;
+    state.items[itemId] = (state.items[itemId] || 0) + 1;
+    Cart._write(state);
+    return true;
+  },
+  setQty(itemId, qty) {
+    const state = Cart._read();
+    if (qty <= 0) delete state.items[itemId]; else state.items[itemId] = qty;
+    if (Object.keys(state.items).length === 0) state.restaurantId = null;
+    Cart._write(state);
+  },
+  remove(itemId) { Cart.setQty(itemId, 0); },
+  clear() { Cart._write({ restaurantId: null, items: {} }); },
+  count() { return Object.values(Cart._read().items).reduce((a, b) => a + b, 0); },
+  lines() {
+    const state = Cart._read();
+    if (!state.restaurantId) return [];
+    const restaurant = getRestaurantById(state.restaurantId);
+    if (!restaurant) return [];
+    return Object.entries(state.items).map(([itemId, qty]) => {
+      const item = findMenuItem(restaurant, itemId);
+      return item ? { ...item, qty, lineTotal: item.price * qty } : null;
+    }).filter(Boolean);
+  },
+  totals() {
+    const lines = Cart.lines();
+    const subtotal = lines.reduce((s, l) => s + l.lineTotal, 0);
+    const delivery = subtotal === 0 || subtotal >= FEES.deliveryFreeAbove ? 0 : FEES.delivery;
+    const platform = subtotal === 0 ? 0 : FEES.platform;
+    const gst = Math.round(subtotal * FEES.gstRate);
+    return { subtotal, delivery, platform, gst, grandTotal: subtotal + delivery + platform + gst };
+  },
+};
+
+/* ---------- 3. AUTH (Clerk, with a live "connect your key" flow) ---
+   Publishable keys (pk_test_… / pk_live_…) are meant to be used in
+   frontend code — Clerk's own docs embed them in a <script> tag —
+   so it's fine to type one in here. Never paste a *secret* key
+   (sk_…) into a browser; that one stays server-side only.
+
+   Flow:
+   - No key stored yet            -> demo mode + banner asking to connect
+   - Valid-looking key stored     -> load the real Clerk SDK with it
+   - Clerk fails to initialise    -> fall back to demo mode, say so
+------------------------------------------------------------------- */
+const CLERK_KEY_STORAGE = "tadka_clerk_pk";
+// Pre-wired with the project owner's real Clerk publishable key. Publishable
+// keys (pk_test_… / pk_live_…) are meant to ship in frontend code — that's
+// how Clerk's own docs use them — so this is safe to commit. It only stops
+// working if the key is revoked in the Clerk dashboard. Anyone can still
+// swap it for their own via the "Connect Clerk" banner, which overrides this.
+const DEFAULT_CLERK_KEY = "pk_test_aW50ZWdyYWwtcGFuZ29saW4tNzEuY2xlcmsuYWNjb3VudHMuZGV2JA";
+
+/** A Clerk publishable key encodes its own Frontend API domain in base64
+    (pk_test_<base64("your-app.clerk.accounts.dev$")>). Clerk's docs load the
+    SDK script from that domain specifically — https://<frontend-api>/npm/...
+    — rather than a generic CDN mirror like jsdelivr/unpkg. Using the generic
+    CDN build is what caused "Clerk was not loaded with Ui components": that
+    build doesn't reliably include the prebuilt SignIn/SignUp UI, only the
+    headless core. */
+function clerkFrontendApiFromKey(key) {
+  try {
+    const base64Part = key.replace(/^pk_(test|live)_/, "");
+    const decoded = atob(base64Part); // e.g. "integral-pangolin-71.clerk.accounts.dev$"
+    return decoded.replace(/\$+$/, "");
+  } catch {
+    return null;
+  }
+}
+
+const Auth = {
+  mode: null, // "clerk" | "demo"
+
+  storedKey() {
+    const raw = localStorage.getItem(CLERK_KEY_STORAGE);
+    if (raw === "DEMO") return ""; // user explicitly disconnected — don't fall back to the default
+    return raw || DEFAULT_CLERK_KEY;
+  },
+  looksValid(key) { return /^pk_(test|live)_[A-Za-z0-9]{20,}/.test(key || ""); },
+
+  async init() {
+    const key = Auth.storedKey();
+    if (Auth.looksValid(key)) {
+      try {
+        await Auth._loadClerkScript(key);
+        await window.Clerk.load();
+        Auth.mode = "clerk";
+        Auth._updateBanner();
+        // Clerk manages its own sign-in/out state internally — without this,
+        // completing a real Google sign-in never tells the rest of the app it
+        // happened, so the nav, checkout gate, and /sign-in redirect-back would
+        // all silently stay stuck on "signed out" even though Clerk succeeded.
+        window.Clerk.addListener(() => document.dispatchEvent(new CustomEvent("auth:change")));
+        return;
+      } catch (err) {
+        console.warn("Clerk failed to initialise with the stored key — falling back to demo auth.", err);
+        localStorage.removeItem(CLERK_KEY_STORAGE);
+      }
+    }
+    Auth.mode = "demo";
+    Auth._updateBanner();
+  },
+
+  _loadClerkScript(key) {
+    return new Promise((resolve, reject) => {
+      const existing = document.getElementById("clerk-script");
+      if (existing) existing.remove();
+      const frontendApi = clerkFrontendApiFromKey(key);
+      if (!frontendApi) { reject(new Error("Could not parse a Frontend API domain from this publishable key.")); return; }
+      const s = document.createElement("script");
+      s.id = "clerk-script";
+      s.async = true;
+      s.crossOrigin = "anonymous";
+      s.dataset.clerkPublishableKey = key;
+      s.src = `https://${frontendApi}/npm/@clerk/clerk-js@latest/dist/clerk.browser.js`;
+      s.onload = resolve;
+      s.onerror = () => reject(new Error(`Failed to load Clerk's script from ${frontendApi}`));
+      document.body.appendChild(s);
+    });
+  },
+
+  _updateBanner() {
+    // Banner removed from the UI — Clerk status is no longer shown on-page.
+    // Kept as a no-op so existing call sites don't need to change.
+  },
+
+  connectKey(key) {
+    localStorage.setItem(CLERK_KEY_STORAGE, key.trim());
+    location.reload();
+  },
+
+  disconnectKey() {
+    localStorage.setItem(CLERK_KEY_STORAGE, "DEMO");
+    location.reload();
+  },
+
+  isSignedIn() { return Auth.mode === "clerk" ? !!window.Clerk.user : DemoAuth.isSignedIn(); },
+  currentUser() {
+    if (Auth.mode === "clerk") {
+      const u = window.Clerk.user;
+      return u ? { name: u.fullName || u.username || "Guest", imageUrl: u.imageUrl } : null;
+    }
+    return DemoAuth.currentUser();
+  },
+
+  /** Navigates to the dedicated sign-in page, remembering where to return to. */
+  openSignIn(redirectPath) {
+    const redirect = redirectPath || parseRoute().path;
+    location.hash = `#/sign-in?redirect=${encodeURIComponent(redirect)}`;
+  },
+  openSignUp(redirectPath) {
+    const redirect = redirectPath || parseRoute().path;
+    location.hash = `#/sign-up?redirect=${encodeURIComponent(redirect)}`;
+  },
+  signOut() { Auth.mode === "clerk" ? window.Clerk.signOut() : DemoAuth.signOut(); },
+
+  mountWidget(el) {
+    el.innerHTML = "";
+    if (Auth.mode === "clerk") {
+      if (window.Clerk.user) { window.Clerk.mountUserButton(el); return; }
+      const btn = document.createElement("button");
+      btn.className = "btn btn-outline";
+      btn.textContent = "Sign in";
+      btn.onclick = () => Auth.openSignIn();
+      el.appendChild(btn);
+    } else {
+      DemoAuth.mountWidget(el);
+    }
+  },
+
+  /** Gate for any action that needs a session — sends the user to /sign-in if needed,
+      remembers the callback, and resumes it automatically once they're signed in
+      (see the auth:change listener below). Defaults to returning to the current page. */
+  pendingCallback: null,
+  requireSignIn(onSignedIn, redirectPath) {
+    if (Auth.isSignedIn()) { onSignedIn(); return; }
+    Auth.pendingCallback = onSignedIn;
+    Auth.openSignIn(redirectPath || parseRoute().path);
+  },
+};
+
+const DemoAuth = {
+  KEY: "tadka_demo_user",
+  isSignedIn() { return !!localStorage.getItem(DemoAuth.KEY); },
+  currentUser() { const raw = localStorage.getItem(DemoAuth.KEY); return raw ? JSON.parse(raw) : null; },
+  signIn(name) {
+    localStorage.setItem(DemoAuth.KEY, JSON.stringify({ name: name.trim() }));
+    document.dispatchEvent(new CustomEvent("auth:change"));
+  },
+  signOut() { localStorage.removeItem(DemoAuth.KEY); document.dispatchEvent(new CustomEvent("auth:change")); },
+  mountWidget(el) {
+    const user = DemoAuth.currentUser();
+    if (user) {
+      const wrap = document.createElement("div");
+      wrap.className = "auth-pill";
+      wrap.innerHTML = `<span class="auth-pill-avatar">${user.name[0].toUpperCase()}</span><span>${user.name}</span>`;
+      const out = document.createElement("button");
+      out.className = "auth-pill-signout"; out.title = "Sign out"; out.textContent = "×";
+      out.onclick = () => DemoAuth.signOut();
+      wrap.appendChild(out);
+      el.appendChild(wrap);
+    } else {
+      const btn = document.createElement("button");
+      btn.className = "btn btn-outline"; btn.textContent = "Sign in";
+      btn.onclick = () => Auth.openSignIn();
+      el.appendChild(btn);
+    }
+  },
+};
+
+let lastKnownSignedIn = null;
+document.addEventListener("auth:change", () => {
+  const signedIn = Auth.isSignedIn();
+  // Clerk's addListener fires for lots of internal events beyond just sign-in/out
+  // (session refresh, token rotation, etc.) — without this guard, every single one
+  // of those wiped and re-mounted the nav's user button, which looked like the
+  // page flickering/fluctuating after signing in.
+  if (signedIn === lastKnownSignedIn) return;
+  lastKnownSignedIn = signedIn;
+
+  document.querySelectorAll("[data-auth-slot]").forEach(el => Auth.mountWidget(el));
+  if (signedIn && Auth.pendingCallback) {
+    const cb = Auth.pendingCallback;
+    Auth.pendingCallback = null;
+    setTimeout(cb, 60); // let the redirected-to page finish rendering first
+  }
+});
+
+/* ---------- 4. MODALS ---------------------------------------------- */
+function openModal(html, onMount) {
+  const root = document.getElementById("modal-root");
+  root.innerHTML = `<div class="modal-backdrop" id="modal-backdrop"><div class="modal">${html}</div></div>`;
+  document.getElementById("modal-backdrop").addEventListener("click", (e) => { if (e.target.id === "modal-backdrop") closeModal(); });
+  if (onMount) onMount(root);
+}
+function closeModal() { document.getElementById("modal-root").innerHTML = ""; }
+
+function showToast(message, icon) {
+  const el = document.createElement("div");
+  el.className = "toast";
+  el.innerHTML = `<span class="toast-icon">${icon || "✓"}</span><span>${message}</span>`;
+  document.body.appendChild(el);
+  requestAnimationFrame(() => el.classList.add("is-visible"));
+  setTimeout(() => {
+    el.classList.remove("is-visible");
+    setTimeout(() => el.remove(), 300);
+  }, 2600);
+}
+
+function openClerkKeyModal() {
+  const already = Auth.storedKey();
+  openModal(`
+    <h3>Connect your Clerk account</h3>
+    <p>Paste the <strong>Publishable key</strong> from your Clerk dashboard (Configure → API Keys). It starts with <code>pk_test_</code> or <code>pk_live_</code> — this key is safe to use in the browser.</p>
+    <p class="modal-error" id="clerk-modal-error">That doesn't look like a publishable key. It should start with pk_test_ or pk_live_.</p>
+    <input type="text" id="clerk-key-input" placeholder="pk_test_..." value="${already}" autocomplete="off" spellcheck="false" />
+    <p class="field-hint">Don't have one yet? Create a free app at <strong>dashboard.clerk.com</strong>, enable Google under Social Connections, then copy the key from here.</p>
+    <div class="modal-actions">
+      <button class="btn btn-primary btn-block" id="clerk-key-save">Save &amp; reload</button>
+      <button class="btn btn-outline" id="clerk-key-cancel">Cancel</button>
+    </div>
+    ${already ? '<button class="btn" id="clerk-key-remove" style="margin-top:10px; color:var(--chili); background:none; text-decoration:underline;">Disconnect current key</button>' : ""}
+  `, () => {
+    document.getElementById("clerk-key-cancel").onclick = closeModal;
+    document.getElementById("clerk-key-save").onclick = () => {
+      const val = document.getElementById("clerk-key-input").value.trim();
+      if (!Auth.looksValid(val)) { document.getElementById("clerk-modal-error").style.display = "block"; return; }
+      Auth.connectKey(val);
+    };
+    const removeBtn = document.getElementById("clerk-key-remove");
+    if (removeBtn) removeBtn.onclick = Auth.disconnectKey;
+  });
+}
+
+function openApproveOrderModal(order, onApprove) {
+  const addressBlock = order.address ? `
+    <p style="font-size:.85rem; color:var(--muted); margin-bottom:14px;">
+      Delivering to <strong style="color:var(--charcoal);">${order.address.addressLine}, ${order.address.city} ${order.address.pincode}</strong> · ${order.address.phone}<br>
+      Paying via <strong style="color:var(--charcoal);">${{ upi: "UPI", card: "Card", cod: "Cash on Delivery" }[order.paymentMethod] || order.paymentMethod}${order.cardLast4 ? ` ending ${order.cardLast4}` : ""}</strong>
+    </p>` : "";
+  openModal(`
+    <h3>Approve this order?</h3>
+    <p>Signed in as <strong>${order.customerName}</strong>. Review before it's placed.</p>
+    ${addressBlock}
+    <div class="ticket-list" style="border:none; padding:0; margin-bottom:16px;">
+      ${order.lines.map(l => `<div class="summary-line"><span>${l.qty} × ${l.name}</span><span>₹${l.lineTotal}</span></div>`).join("")}
+      <div class="summary-line total"><span>Grand total</span><span>₹${order.totals.grandTotal}</span></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-primary btn-block" id="approve-order-btn">Approve &amp; place order</button>
+      <button class="btn btn-outline" id="approve-cancel-btn">Cancel</button>
+    </div>
+  `, () => {
+    document.getElementById("approve-cancel-btn").onclick = closeModal;
+    document.getElementById("approve-order-btn").onclick = () => { closeModal(); onApprove(); };
+  });
+}
+
+/* ---------- 5. ROUTER ------------------------------------------------ */
+let carouselTimer = null;
+let dishScrollRAF = null;
+let pageCartListener = null;
+let pageAuthListener = null;
+function setPageAuthListener(fn) {
+  if (pageAuthListener) document.removeEventListener("auth:change", pageAuthListener);
+  pageAuthListener = fn;
+  if (fn) document.addEventListener("auth:change", pageAuthListener);
+}
+/** Pages that need to react to cart changes register through here instead of
+    document.addEventListener directly — this swaps out the previous page's
+    listener so it can't fire against DOM nodes that no longer exist. */
+function setPageCartListener(fn) {
+  if (pageCartListener) document.removeEventListener("cart:change", pageCartListener);
+  pageCartListener = fn;
+  if (fn) document.addEventListener("cart:change", fn);
+}
+function stopCarousel() { if (carouselTimer) { clearInterval(carouselTimer); carouselTimer = null; } }
+function stopDishScroll() { if (dishScrollRAF) { cancelAnimationFrame(dishScrollRAF); dishScrollRAF = null; } }
+
+function parseRoute() {
+  const hash = location.hash.replace(/^#/, "") || "/";
+  const [path, queryString] = hash.split("?");
+  const params = new URLSearchParams(queryString || "");
+  return { path, params };
+}
+
+function navigate() {
+  stopCarousel();
+  stopDishScroll();
+  setPageCartListener(null);
+  setPageAuthListener(null);
+  const { path, params } = parseRoute();
+  const app = document.getElementById("app");
+  window.scrollTo(0, 0);
+
+  document.querySelectorAll("[data-nav]").forEach(a => a.classList.toggle("is-current", a.dataset.nav === (path === "/" ? "/" : path)));
+
+  if (path === "/") app.innerHTML = viewHome();
+  else if (path === "/restaurants") app.innerHTML = viewRestaurants();
+  else if (path.startsWith("/menu/")) app.innerHTML = viewMenu(decodeURIComponent(path.split("/menu/")[1]));
+  else if (path === "/cart") app.innerHTML = viewCart();
+  else if (path === "/checkout") app.innerHTML = viewCheckout();
+  else if (path === "/confirmation") app.innerHTML = viewConfirmation();
+  else if (path === "/sign-in") app.innerHTML = viewAuthPage("sign-in");
+  else if (path === "/sign-up") app.innerHTML = viewAuthPage("sign-up");
+  else app.innerHTML = `<div class="container"><p class="empty-state">Page not found. <a href="#/" style="color:var(--chili); font-weight:600;">Go home</a></p></div>`;
+
+  afterRender(path, params);
+  renderCartBadge();
+}
+
+window.addEventListener("hashchange", navigate);
+
+/* ---------- 6. VIEWS -------------------------------------------------- */
+function viewHome() {
+  return `
+    <header class="hero">
+      <div class="container">
+        <div>
+          <p class="hero-eyebrow">Bangalore · delivering since breakfast</p>
+          <h1>Order the <em>tadka</em>,<br>skip the queue.</h1>
+          <p class="lede">The city's best-known kitchens, minus the wait. Build your dabba, sign in once, and watch it land on your doorstep.</p>
+          <form class="hero-search" id="hero-search-form">
+            <input type="text" id="hero-search-input" placeholder="Search for a restaurant, cuisine, or dish" autocomplete="off" />
+            <button type="submit">Search</button>
+          </form>
+          <div class="hero-actions">
+            <a href="#/restaurants" class="btn btn-primary">See restaurants near you</a>
+            <a href="#how-it-works" class="btn btn-outline">How it works</a>
+          </div>
+        </div>
+        <div class="tiffin" aria-hidden="true">
+          <div class="tiffin-handle"></div>
+          <div class="tiffin-tin">CURRY</div>
+          <div class="tiffin-tin">DAL</div>
+          <div class="tiffin-tin">RICE</div>
+        </div>
+      </div>
+    </header>
+
+    <section class="stats-strip">
+      <div class="container">
+        <div class="stat"><div class="stat-num">${RESTAURANTS.length}</div><div class="stat-label">kitchens on Tadka</div></div>
+        <div class="stat"><div class="stat-num">28 min</div><div class="stat-label">average delivery time</div></div>
+        <div class="stat"><div class="stat-num">${ALL_CUISINES.length}</div><div class="stat-label">cuisines, one app</div></div>
+      </div>
+    </section>
+
+    <section class="mind-strip">
+      <div class="container">
+        <div class="section-head"><div><p class="eyebrow">Craving something?</p><h2>What's on your mind</h2></div></div>
+        <div class="mind-row">
+          ${[
+            { img: "https://images.pexels.com/photos/4224314/pexels-photo-4224314.jpeg?auto=compress&cs=tinysrgb&w=200", label: "Biryani", cuisine: "Biryani" },
+            { img: "https://images.pexels.com/photos/32229637/pexels-photo-32229637.png?auto=compress&cs=tinysrgb&w=200", label: "South Indian", cuisine: "South Indian" },
+            { img: "https://images.pexels.com/photos/9419194/pexels-photo-9419194.jpeg?auto=compress&cs=tinysrgb&w=200", label: "North Indian", cuisine: "North Indian" },
+            { img: "https://images.pexels.com/photos/29685054/pexels-photo-29685054.jpeg?auto=compress&cs=tinysrgb&w=200", label: "Mughlai", cuisine: "Mughlai" },
+            { img: "https://images.pexels.com/photos/2347311/pexels-photo-2347311.jpeg?auto=compress&cs=tinysrgb&w=200", label: "Chinese", cuisine: "Chinese" },
+            { img: "https://images.pexels.com/photos/29631468/pexels-photo-29631468.jpeg?auto=compress&cs=tinysrgb&w=200", label: "Indo-Chinese", cuisine: "Indo-Chinese" },
+            { img: "https://images.pexels.com/photos/5618848/pexels-photo-5618848.jpeg?auto=compress&cs=tinysrgb&w=200", label: "Kebabs", cuisine: "Kebabs" },
+            { img: "https://images.pexels.com/photos/16229982/pexels-photo-16229982.jpeg?auto=compress&cs=tinysrgb&w=200", label: "Andhra", cuisine: "Andhra" },
+            { img: "https://images.pexels.com/photos/8713090/pexels-photo-8713090.jpeg?auto=compress&cs=tinysrgb&w=200", label: "Desserts", cuisine: "Desserts" },
+            { img: "https://images.pexels.com/photos/21628240/pexels-photo-21628240.jpeg?auto=compress&cs=tinysrgb&w=200", label: "Beverages", cuisine: "Beverages" },
+            { img: "https://images.pexels.com/photos/941869/pexels-photo-941869.jpeg?auto=compress&cs=tinysrgb&w=200", label: "Thali", cuisine: "Thali" },
+            { img: "https://images.pexels.com/photos/614692/pexels-photo-614692.jpeg?auto=compress&cs=tinysrgb&w=200", label: "Pure Veg", cuisine: "Pure Veg" },
+          ].map(c => `
+            <a href="#/restaurants?cuisine=${encodeURIComponent(c.cuisine)}" class="mind-item">
+              <span class="mind-icon"><img src="${c.img}" alt="${c.label}" loading="lazy" /></span>
+              <span class="label">${c.label}</span>
+            </a>
+          `).join("")}
+        </div>
+      </div>
+    </section>
+
+    <section class="dishes-section">
+      <div class="container">
+        <div class="section-head">
+          <div><p class="eyebrow">Shown fresh, no clicking through</p><h2>Popular dishes near you</h2></div>
+        </div>
+        <div class="dish-scroll-wrap">
+          <div class="dish-grid" id="dish-grid">
+            ${[...POPULAR_DISHES, ...POPULAR_DISHES].map((d, i) => `
+              <div class="dish-card" ${i >= POPULAR_DISHES.length ? 'aria-hidden="true"' : ""}>
+                <div class="dish-card-img">
+                  <img src="${d.img}" alt="${d.name}" loading="lazy" />
+                  <button class="dish-add-btn" data-quick-add="${d.restaurantId}|${d.id}" ${i >= POPULAR_DISHES.length ? 'tabindex="-1"' : ""}>Add</button>
+                </div>
+                <div class="dish-card-body">
+                  <div class="dish-name"><span class="veg-dot ${d.veg ? "" : "non-veg"}"></span> ${d.name}</div>
+                  <p class="dish-restaurant">${d.restaurantName}</p>
+                  <p class="dish-price mono">₹${d.price}</p>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="carousel-section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Trending this week</p>
+            <h2>Bangalore's most-loved kitchens</h2>
+          </div>
+        </div>
+        <div class="carousel-wrap">
+          <button class="scroll-overlay-btn left" id="carousel-prev" aria-label="Previous">‹</button>
+          <div class="carousel-viewport">
+            <div class="carousel-track" id="carousel-track">
+              ${RESTAURANTS.map(r => `
+                <a href="#/menu/${r.id}" class="carousel-card">
+                  <img src="${r.img}" alt="${r.name}" loading="lazy" />
+                  <div class="carousel-card-body">
+                    <h3>${r.name}</h3>
+                    <p class="area">${r.area} · ★ ${r.rating}</p>
+                  </div>
+                </a>
+              `).join("")}
+            </div>
+          </div>
+          <button class="scroll-overlay-btn right" id="carousel-next" aria-label="Next">›</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="steps" id="how-it-works">
+      <div class="container">
+        <div class="section-head"><div><p class="eyebrow">The stack, in order</p><h2>Three tins, three steps.</h2></div></div>
+        <div class="steps-grid">
+          <div class="step-card"><div class="step-tin">01</div><h3>Pick a kitchen</h3><p>Filter by cuisine or pure veg, then browse the menu.</p></div>
+          <div class="step-card"><div class="step-tin">02</div><h3>Build your dabba</h3><p>Add dishes, tweak quantities, watch the total update live.</p></div>
+          <div class="step-card"><div class="step-tin">03</div><h3>Sign in, approve, track</h3><p>Google sign-in, a quick order review, then it's on its way.</p></div>
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+function viewRestaurants() {
+  return `
+    <header class="page-header">
+      <div class="container">
+        <h1>Kitchens near you</h1>
+        <p class="mono" id="result-count">Loading…</p>
+      </div>
+    </header>
+    <div class="filter-bar">
+      <div class="container">
+        <input type="text" id="restaurant-search" placeholder="Search restaurant, cuisine or dish" style="border:1.5px solid var(--clay-line); border-radius:999px; padding:8px 16px; font-family:var(--font-body); font-size:.88rem; min-width:220px;" />
+        <div class="filter-chips" id="cuisine-chips"></div>
+        <label class="filter-veg switch">
+          <input type="checkbox" id="veg-only" />
+          <span class="switch-track"></span>
+          Pure veg only
+        </label>
+        <div class="filter-sort">
+          <select id="sort-select">
+            <option value="rating">Sort: Rating</option>
+            <option value="delivery">Sort: Delivery time</option>
+            <option value="cost">Sort: Cost for two</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <main class="container">
+      <p class="disclaimer-note">Restaurant names and areas are real, well-known Bangalore spots, used here for a student project — Tadka is not affiliated with any of them, and menus/prices are invented for the demo.</p>
+      <div class="restaurant-grid" id="restaurant-grid"></div>
+    </main>
+  `;
+}
+
+function viewMenu(id) {
+  const restaurant = getRestaurantById(id);
+  if (!restaurant) return `<div class="container"><p class="empty-state">Couldn't find that kitchen. <a href="#/restaurants" style="color:var(--chili); font-weight:600;">Back to restaurants</a></p></div>`;
+  return `
+    <div class="restaurant-banner">
+      <img src="${restaurant.img}" alt="${restaurant.name}" />
+      <div class="container restaurant-banner-info">
+        <h1>${restaurant.name}</h1>
+        <div class="restaurant-banner-meta">
+          <span>${restaurant.area}</span>
+          <span>★ ${restaurant.rating}</span>
+          <span>${restaurant.deliveryMins} min</span>
+          <span>₹${restaurant.costForTwo} for two</span>
+        </div>
+      </div>
+    </div>
+    <div class="menu-toolbar">
+      <div class="container">
+        <span class="restaurant-tags">${restaurant.cuisines.map(c => `<span class="tag-mini">${c}</span>`).join("")}</span>
+        <label class="filter-veg switch">
+          <input type="checkbox" id="menu-veg-only" />
+          <span class="switch-track"></span>
+          Veg only
+        </label>
+      </div>
+    </div>
+    <main class="container">
+      <div class="menu-layout">
+        <div id="menu-categories"></div>
+        <aside class="order-summary-card">
+          <h3>Your order</h3>
+          <div id="summary-body"><p class="summary-empty">Nothing added yet — tap "Add" on a dish.</p></div>
+          <a href="#/cart" class="btn btn-primary btn-block" id="view-cart-btn" style="margin-top:16px; display:none;">View cart</a>
+        </aside>
+      </div>
+    </main>
+    <div class="mobile-cart-bar" id="mobile-cart-bar">
+      <span id="mobile-cart-count">0 items</span>
+      <a href="#/cart" class="btn" style="background:var(--paper); color:var(--chili);">View cart</a>
+    </div>
+  `;
+}
+
+function viewCart() {
+  return `
+    <header class="page-header">
+      <div class="container">
+        <h1>Your dabba</h1>
+        <p class="mono" id="cart-subhead"></p>
+      </div>
+    </header>
+    <main class="container cart-page"><div id="cart-content"></div></main>
+  `;
+}
+
+function viewCheckout() {
+  return `
+    <header class="page-header">
+      <div class="container">
+        <h1>Checkout</h1>
+        <p class="mono">Delivery address &amp; payment</p>
+      </div>
+    </header>
+    <main class="container"><div id="checkout-content"></div></main>
+  `;
+}
+
+function viewConfirmation() {
+  return `<main class="container confirmation-page"><div id="confirmation-content"></div></main>`;
+}
+
+function viewAuthPage(kind) {
+  const isSignUp = kind === "sign-up";
+  return `
+    <main class="container auth-page">
+      <div class="auth-card">
+        <div class="tiffin" aria-hidden="true" style="transform:scale(.6); margin-bottom:-10px;">
+          <div class="tiffin-handle"></div><div class="tiffin-tin">CURRY</div><div class="tiffin-tin">DAL</div><div class="tiffin-tin">RICE</div>
+        </div>
+        <h1>${isSignUp ? "Create your account" : "Sign in to Tadka"}</h1>
+        <p class="auth-sub">${isSignUp ? "Save addresses, track orders, reorder in a tap." : "Sign in to review and place your order."}</p>
+
+        <div id="clerk-auth-mount"></div>
+
+        <form id="demo-auth-form" class="demo-auth-form">
+          <button type="button" class="oauth-btn" data-provider="Google" id="demo-google-btn">
+            <span class="oauth-icon google">G</span> Continue with Google
+          </button>
+          <button type="button" class="oauth-btn" data-provider="GitHub" id="demo-github-btn">
+            <span class="oauth-icon github">Gh</span> Continue with GitHub
+          </button>
+          <button type="button" class="oauth-btn" data-provider="LinkedIn" id="demo-linkedin-btn">
+            <span class="oauth-icon linkedin">in</span> Continue with LinkedIn
+          </button>
+          <div class="auth-divider"><span>or</span></div>
+          <label class="auth-field">
+            <span>Name</span>
+            <input type="text" id="demo-name-input" placeholder="Your name" autocomplete="name" required />
+          </label>
+          <button type="submit" class="btn btn-primary btn-block">${isSignUp ? "Create account" : "Sign in"}</button>
+        </form>
+
+        <p class="auth-switch">
+          ${isSignUp ? "Already have an account?" : "New here?"}
+          <a href="#/${isSignUp ? "sign-in" : "sign-up"}?redirect=${encodeURIComponent(parseRoute().params.get("redirect") || "/")}">${isSignUp ? "Sign in" : "Sign up"}</a>
+        </p>
+        <a href="#/" class="auth-back">← Back to home</a>
+      </div>
+    </main>`;
+}
+
+function wireAuthPage(kind) {
+  const { params } = parseRoute();
+  const redirect = params.get("redirect") || "/";
+  const mount = document.getElementById("clerk-auth-mount");
+  const demoForm = document.getElementById("demo-auth-form");
+
+  function finishAuth() {
+    location.hash = redirect.startsWith("/") ? `#${redirect}` : "#/";
+  }
+
+  if (Auth.mode === "clerk") {
+    demoForm.style.display = "none";
+    // The embedded mountSignIn/mountSignUp page component kept redirecting out
+    // to Clerk's hosted Account Portal and bouncing back in a loop — it needs
+    // dashboard-side "Paths" configuration we can't guarantee is set up. The
+    // modal (openSignIn/openSignUp) sidesteps all of that: it overlays on the
+    // current page and doesn't need its own routing at all.
+    mount.innerHTML = `
+      <p class="demo-note">Click below to sign in — it opens in a popup window, right on top of this page.</p>
+      <button type="button" class="btn btn-primary btn-block" id="open-clerk-modal-btn">${kind === "sign-in" ? "Sign in" : "Create account"}</button>
+    `;
+    document.getElementById("open-clerk-modal-btn").addEventListener("click", () => {
+      if (kind === "sign-in") window.Clerk.openSignIn({});
+      else window.Clerk.openSignUp({});
+    });
+    // Clerk's own state changes fire our "auth:change" event (see Auth.init), which
+    // this listener catches to bring the user back to where they started.
+    const stop = () => { if (Auth.isSignedIn()) finishAuth(); };
+    setPageAuthListener(stop);
+    return;
+  }
+
+  // Demo mode — no Clerk key connected yet.
+  mount.innerHTML = `<p class="demo-note">Running in demo mode — <a href="#" id="open-clerk-modal-link">connect your Clerk publishable key</a> for real sign-in via whichever providers you've enabled in Clerk.</p>`;
+  document.getElementById("open-clerk-modal-link").addEventListener("click", e => { e.preventDefault(); openClerkKeyModal(); });
+
+  document.querySelectorAll(".oauth-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const name = document.getElementById("demo-name-input").value.trim() || "Guest";
+      DemoAuth.signIn(name);
+      finishAuth();
+    });
+  });
+  demoForm.addEventListener("submit", e => {
+    e.preventDefault();
+    const name = document.getElementById("demo-name-input").value.trim();
+    if (!name) return;
+    DemoAuth.signIn(name);
+    finishAuth();
+  });
+}
+
+/* ---------- 7. POST-RENDER WIRING ------------------------------------ */
+function afterRender(path) {
+  if (path === "/") wireHome();
+  else if (path === "/restaurants") wireRestaurants();
+  else if (path.startsWith("/menu/")) wireMenu(decodeURIComponent(path.split("/menu/")[1]));
+  else if (path === "/cart") wireCart();
+  else if (path === "/checkout") wireCheckout();
+  else if (path === "/confirmation") wireConfirmation();
+  else if (path === "/sign-in") wireAuthPage("sign-in");
+  else if (path === "/sign-up") wireAuthPage("sign-up");
+
+  document.querySelectorAll("[data-auth-slot]").forEach(el => Auth.mountWidget(el));
+}
+
+function wireHome() {
+  document.getElementById("hero-search-form").addEventListener("submit", e => {
+    e.preventDefault();
+    const q = document.getElementById("hero-search-input").value.trim();
+    location.hash = q ? `#/restaurants?q=${encodeURIComponent(q)}` : "#/restaurants";
+  });
+
+  const dishGrid = document.getElementById("dish-grid");
+
+  // Continuous auto-scroll, like a video playing — the dish list is rendered twice back
+  // to back, and once we've scrolled past the first copy we silently snap back to 0,
+  // which is invisible since copy two is identical to copy one.
+  let dishAutoScroll = true;
+  const halfWidth = () => dishGrid.scrollWidth / 2;
+  function stepDishScroll() {
+    if (dishAutoScroll && !document.hidden) {
+      dishGrid.scrollLeft += 0.6;
+      if (dishGrid.scrollLeft >= halfWidth()) dishGrid.scrollLeft -= halfWidth();
+    }
+    dishScrollRAF = requestAnimationFrame(stepDishScroll);
+  }
+  dishScrollRAF = requestAnimationFrame(stepDishScroll);
+  dishGrid.addEventListener("mouseenter", () => { dishAutoScroll = false; });
+  dishGrid.addEventListener("mouseleave", () => { dishAutoScroll = true; });
+  dishGrid.addEventListener("touchstart", () => { dishAutoScroll = false; }, { passive: true });
+  dishGrid.addEventListener("touchend", () => { setTimeout(() => { dishAutoScroll = true; }, 2000); });
+
+  document.querySelectorAll("[data-quick-add]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      Auth.requireSignIn(() => {
+        const [restaurantId, itemId] = btn.dataset.quickAdd.split("|");
+        const added = Cart.add(restaurantId, itemId);
+        if (added) {
+          const original = btn.textContent;
+          btn.textContent = "Added ✓";
+          setTimeout(() => { btn.textContent = original; }, 1200);
+        }
+      });
+    });
+  });
+
+  const track = document.getElementById("carousel-track");
+  const cardWidth = 300; // card + gap
+  let index = 0;
+  const maxIndex = RESTAURANTS.length - 1;
+
+  function update() {
+    track.style.transform = `translateX(-${index * cardWidth}px)`;
+  }
+  function next() { index = index >= maxIndex ? 0 : index + 1; update(); }
+  function prev() { index = index <= 0 ? maxIndex : index - 1; update(); }
+
+  document.getElementById("carousel-next").addEventListener("click", next);
+  document.getElementById("carousel-prev").addEventListener("click", prev);
+
+  carouselTimer = setInterval(next, 4000);
+  document.querySelector(".carousel-viewport").addEventListener("mouseenter", stopCarousel);
+  document.querySelector(".carousel-viewport").addEventListener("mouseleave", () => { carouselTimer = setInterval(next, 4000); });
+}
+
+function wireRestaurants() {
+  const grid = document.getElementById("restaurant-grid");
+  const chipsWrap = document.getElementById("cuisine-chips");
+  const vegOnly = document.getElementById("veg-only");
+  const sortSelect = document.getElementById("sort-select");
+  const resultCount = document.getElementById("result-count");
+  const searchInput = document.getElementById("restaurant-search");
+  const { params } = parseRoute();
+  const activeCuisines = new Set();
+  const preselected = params.get("cuisine");
+  if (preselected) activeCuisines.add(preselected);
+  searchInput.value = params.get("q") || "";
+
+  ALL_CUISINES.forEach(cuisine => {
+    const btn = document.createElement("button");
+    btn.className = "chip" + (activeCuisines.has(cuisine) ? " is-active" : "");
+    btn.type = "button"; btn.textContent = cuisine;
+    btn.addEventListener("click", () => { activeCuisines.has(cuisine) ? activeCuisines.delete(cuisine) : activeCuisines.add(cuisine); btn.classList.toggle("is-active"); render(); });
+    chipsWrap.appendChild(btn);
+  });
+  vegOnly.addEventListener("change", render);
+  sortSelect.addEventListener("change", render);
+  searchInput.addEventListener("input", render);
+
+  function matchesQuery(r, q) {
+    if (!q) return true;
+    const hay = q.toLowerCase();
+    if (r.name.toLowerCase().includes(hay)) return true;
+    if (r.cuisines.some(c => c.toLowerCase().includes(hay))) return true;
+    return r.menu.some(section => section.items.some(i => i.name.toLowerCase().includes(hay)));
+  }
+
+  function render() {
+    const q = searchInput.value.trim();
+    let list = RESTAURANTS.filter(r => (activeCuisines.size === 0 || r.cuisines.some(c => activeCuisines.has(c))) && (!vegOnly.checked || r.pureVeg) && matchesQuery(r, q));
+    const key = sortSelect.value;
+    list = list.slice().sort((a, b) => key === "rating" ? b.rating - a.rating : key === "delivery" ? a.deliveryMins - b.deliveryMins : a.costForTwo - b.costForTwo);
+    resultCount.textContent = `${list.length} kitchen${list.length === 1 ? "" : "s"} found`;
+    grid.innerHTML = list.length === 0 ? `<p class="empty-state">Nothing matches those filters yet. Try clearing one.</p>` : list.map(r => `
+      <a href="#/menu/${r.id}" class="restaurant-card">
+        <img src="${r.img}" alt="${r.name}" loading="lazy" />
+        <div class="restaurant-card-body">
+          <div class="restaurant-card-top"><h3>${r.name}</h3><span class="rating-pill">★ ${r.rating}</span></div>
+          <p class="restaurant-area">${r.area}</p>
+          <p class="restaurant-tagline">${r.tagline}</p>
+          <div class="restaurant-tags">${r.cuisines.map(c => `<span class="tag-mini">${c}</span>`).join("")}</div>
+          <div class="restaurant-meta"><span>${r.deliveryMins} min</span><span>₹${r.costForTwo} for two</span></div>
+        </div>
+      </a>`).join("");
+  }
+  render();
+}
+
+function wireMenu(id) {
+  const restaurant = getRestaurantById(id);
+  if (!restaurant) return;
+  const categoriesEl = document.getElementById("menu-categories");
+  const vegOnly = document.getElementById("menu-veg-only");
+  const currentQty = itemId => Cart.get().items[itemId] || 0;
+
+  function actionHTML(item) {
+    const qty = currentQty(item.id);
+    return qty === 0
+      ? `<button class="add-btn" data-add="${item.id}">Add</button>`
+      : `<div class="qty-stepper"><button data-dec="${item.id}" aria-label="Remove one">−</button><span>${qty}</span><button data-inc="${item.id}" aria-label="Add one">+</button></div>`;
+  }
+
+  function renderMenu() {
+    categoriesEl.innerHTML = restaurant.menu.map(section => {
+      const items = section.items.filter(i => !vegOnly.checked || i.veg);
+      if (items.length === 0) return "";
+      return `<div class="menu-category"><h2>${section.category}</h2>
+        ${items.map(item => `
+          <div class="menu-item">
+            <img src="${item.img}" alt="${item.name}" loading="lazy" />
+            <div>
+              <div class="menu-item-name"><span class="veg-dot ${item.veg ? "" : "non-veg"}"></span>${item.name}</div>
+              <p class="menu-item-desc">${item.desc}</p>
+              <p class="menu-item-price mono">₹${item.price}</p>
+            </div>
+            <div data-action-cell="${item.id}">${actionHTML(item)}</div>
+          </div>`).join("")}
+      </div>`;
+    }).join("") || `<p class="empty-state">No veg items in this menu.</p>`;
+  }
+
+  categoriesEl.addEventListener("click", e => {
+    const add = e.target.closest("[data-add]"), inc = e.target.closest("[data-inc]"), dec = e.target.closest("[data-dec]");
+    if (add) Auth.requireSignIn(() => Cart.add(restaurant.id, add.dataset.add));
+    if (inc) Cart.add(restaurant.id, inc.dataset.inc);
+    if (dec) Cart.setQty(dec.dataset.dec, currentQty(dec.dataset.dec) - 1);
+  });
+  vegOnly.addEventListener("change", renderMenu);
+
+  function renderSummary() {
+    const lines = Cart.lines();
+    const belongsHere = lines.length > 0 && Cart.get().restaurantId === restaurant.id;
+    document.querySelectorAll("[data-action-cell]").forEach(cell => {
+      const item = findMenuItem(restaurant, cell.dataset.actionCell);
+      if (item) cell.innerHTML = actionHTML(item);
+    });
+    const summaryBody = document.getElementById("summary-body");
+    const viewCartBtn = document.getElementById("view-cart-btn");
+    const mobileBar = document.getElementById("mobile-cart-bar");
+    if (!belongsHere) {
+      summaryBody.innerHTML = `<p class="summary-empty">Nothing added yet — tap "Add" on a dish.</p>`;
+      viewCartBtn.style.display = "none";
+      mobileBar.classList.remove("is-visible");
+      return;
+    }
+    const totals = Cart.totals();
+    summaryBody.innerHTML = lines.map(l => `<div class="summary-line"><span>${l.qty} × ${l.name}</span><span class="mono">₹${l.lineTotal}</span></div>`).join("")
+      + `<div class="summary-line total"><span>Subtotal</span><span class="mono">₹${totals.subtotal}</span></div>`;
+    viewCartBtn.style.display = "block";
+    mobileBar.classList.add("is-visible");
+    document.getElementById("mobile-cart-count").textContent = `${Cart.count()} item${Cart.count() === 1 ? "" : "s"} · ₹${totals.subtotal}`;
+  }
+
+  setPageCartListener(renderSummary);
+  renderMenu(); renderSummary();
+}
+
+function wireCart() {
+  const content = document.getElementById("cart-content");
+  const subhead = document.getElementById("cart-subhead");
+
+  function render() {
+    const lines = Cart.lines();
+    const state = Cart.get();
+    if (lines.length === 0) {
+      subhead.textContent = "";
+      content.innerHTML = `
+        <div class="empty-cart">
+          <div class="tiffin" aria-hidden="true"><div class="tiffin-handle"></div><div class="tiffin-tin">CURRY</div><div class="tiffin-tin">DAL</div><div class="tiffin-tin">RICE</div></div>
+          <h2>Your dabba is empty</h2>
+          <p style="color:var(--muted); margin:10px 0 24px;">Pick a kitchen and add a few dishes — they'll show up here.</p>
+          <a href="#/restaurants" class="btn btn-primary">Browse restaurants</a>
+        </div>`;
+      return;
+    }
+    const restaurant = getRestaurantById(state.restaurantId);
+    const totals = Cart.totals();
+    subhead.textContent = `${Cart.count()} item${Cart.count() === 1 ? "" : "s"} from ${restaurant.name}`;
+    content.innerHTML = `
+      <div class="cart-layout">
+        <div>
+          <p class="cart-restaurant-name">${restaurant.name}</p>
+          <div class="cart-list">
+            ${lines.map(l => `
+              <div class="cart-line">
+                <div>
+                  <div class="cart-line-name"><span class="veg-dot ${l.veg ? "" : "non-veg"}"></span> ${l.name}</div>
+                  <div class="cart-line-price">₹${l.price} each</div>
+                  <button class="remove-btn" data-remove="${l.id}">Remove</button>
+                </div>
+                <div class="qty-stepper"><button data-dec="${l.id}" aria-label="Remove one">−</button><span>${l.qty}</span><button data-inc="${l.id}" aria-label="Add one">+</button></div>
+                <div class="cart-line-total mono">₹${l.lineTotal}</div>
+              </div>`).join("")}
+          </div>
+        </div>
+        <div class="receipt">
+          <h3>Order receipt</h3>
+          <div class="summary-line"><span>Subtotal</span><span>₹${totals.subtotal}</span></div>
+          <div class="summary-line"><span>Delivery fee</span><span>${totals.delivery === 0 ? "FREE" : "₹" + totals.delivery}</span></div>
+          <div class="summary-line"><span>Platform fee</span><span>₹${totals.platform}</span></div>
+          <div class="summary-line"><span>GST (5%)</span><span>₹${totals.gst}</span></div>
+          <div class="summary-line total"><span>Grand total</span><span>₹${totals.grandTotal}</span></div>
+          <button class="btn btn-primary btn-block" id="checkout-btn" style="margin-top:18px;">Proceed to checkout</button>
+          <p class="mono" style="font-size:.72rem; color:var(--muted); margin-top:10px; text-align:center;">Free delivery above ₹${FEES.deliveryFreeAbove}</p>
+        </div>
+      </div>`;
+    document.getElementById("checkout-btn").addEventListener("click", () => Auth.requireSignIn(() => { location.hash = "#/checkout"; }));
+  }
+
+  content.addEventListener("click", e => {
+    const inc = e.target.closest("[data-inc]"), dec = e.target.closest("[data-dec]"), rm = e.target.closest("[data-remove]");
+    if (inc) Cart.setQty(inc.dataset.inc, (Cart.get().items[inc.dataset.inc] || 0) + 1);
+    if (dec) Cart.setQty(dec.dataset.dec, (Cart.get().items[dec.dataset.dec] || 0) - 1);
+    if (rm) Cart.remove(rm.dataset.remove);
+  });
+  setPageCartListener(render);
+  render();
+}
+
+function wireCheckout() {
+  const content = document.getElementById("checkout-content");
+  const lines = Cart.lines();
+
+  if (lines.length === 0) {
+    content.innerHTML = `<p class="empty-state">Your cart is empty. <a href="#/restaurants" style="color:var(--chili); font-weight:600;">Browse restaurants</a></p>`;
+    return;
+  }
+
+  const restaurant = getRestaurantById(Cart.get().restaurantId);
+  const totals = Cart.totals();
+  const user = Auth.currentUser();
+  const savedName = (user && user.name) || "";
+
+  const PAYMENT_METHODS = [
+    { id: "upi", icon: "📱", label: "UPI", sub: "Google Pay, PhonePe, Paytm & more" },
+    { id: "card", icon: "💳", label: "Credit / Debit Card", sub: "Visa, Mastercard, RuPay" },
+    { id: "cod", icon: "💵", label: "Cash on Delivery", sub: "Pay when your order arrives" },
+  ];
+
+  content.innerHTML = `
+    <div class="checkout-layout">
+      <div>
+        <div class="checkout-card">
+          <h3>Delivery address</h3>
+          <form id="address-form">
+            <div class="form-grid">
+              <div class="form-field full">
+                <label for="addr-name">Full name</label>
+                <input type="text" id="addr-name" value="${savedName}" placeholder="Your name" required />
+              </div>
+              <div class="form-field full">
+                <label for="addr-phone">Phone number</label>
+                <input type="tel" id="addr-phone" placeholder="10-digit mobile number" required />
+              </div>
+              <div class="form-field full">
+                <label for="addr-line">Address</label>
+                <input type="text" id="addr-line" placeholder="House no., street, area" required />
+              </div>
+              <div class="form-field">
+                <label for="addr-city">City</label>
+                <input type="text" id="addr-city" value="Bangalore" required />
+              </div>
+              <div class="form-field">
+                <label for="addr-pincode">Pincode</label>
+                <input type="text" id="addr-pincode" placeholder="560001" required />
+              </div>
+            </div>
+            <p class="form-error" id="address-error">Please fill in every field before continuing.</p>
+          </form>
+        </div>
+
+        <div class="checkout-card">
+          <h3>Payment method</h3>
+          ${PAYMENT_METHODS.map((m, i) => `
+            <label class="payment-option ${i === 0 ? "is-selected" : ""}" data-payment-option="${m.id}">
+              <input type="radio" name="payment" value="${m.id}" ${i === 0 ? "checked" : ""} />
+              <span class="pay-icon">${m.icon}</span>
+              <span>
+                <span class="pay-label" style="display:block;">${m.label}</span>
+                <span class="pay-sub">${m.sub}</span>
+              </span>
+            </label>
+          `).join("")}
+          <div id="card-details-form" class="card-details-form" hidden>
+            <div class="form-grid">
+              <div class="form-field full">
+                <label for="card-number">Card number</label>
+                <input type="text" id="card-number" placeholder="1234 5678 9012 3456" inputmode="numeric" maxlength="19" />
+              </div>
+              <div class="form-field full">
+                <label for="card-name">Name on card</label>
+                <input type="text" id="card-name" placeholder="As printed on card" />
+              </div>
+              <div class="form-field">
+                <label for="card-expiry">Expiry</label>
+                <input type="text" id="card-expiry" placeholder="MM/YY" maxlength="5" />
+              </div>
+              <div class="form-field">
+                <label for="card-cvv">CVV</label>
+                <input type="text" id="card-cvv" placeholder="123" inputmode="numeric" maxlength="3" />
+              </div>
+            </div>
+            <p class="mono" style="font-size:.72rem; color:var(--muted);">Demo checkout only — no real card is charged, don't enter real card details.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="receipt checkout-summary">
+        <h3>Order summary</h3>
+        ${lines.map(l => `<div class="summary-line"><span>${l.qty} × ${l.name}</span><span class="mono">₹${l.lineTotal}</span></div>`).join("")}
+        <div class="summary-line"><span>Delivery fee</span><span>${totals.delivery === 0 ? "FREE" : "₹" + totals.delivery}</span></div>
+        <div class="summary-line"><span>Platform fee</span><span>₹${totals.platform}</span></div>
+        <div class="summary-line"><span>GST (5%)</span><span>₹${totals.gst}</span></div>
+        <div class="summary-line total"><span>Grand total</span><span>₹${totals.grandTotal}</span></div>
+        <button class="btn btn-primary btn-block" id="place-order-btn" style="margin-top:18px;">Place order</button>
+        <a href="#/cart" class="auth-back" style="display:block; text-align:center; margin-top:14px;">← Back to cart</a>
+      </div>
+    </div>
+  `;
+
+  const cardDetailsForm = document.getElementById("card-details-form");
+  content.querySelectorAll("[data-payment-option]").forEach(opt => {
+    opt.addEventListener("click", () => {
+      content.querySelectorAll("[data-payment-option]").forEach(o => o.classList.remove("is-selected"));
+      opt.classList.add("is-selected");
+      cardDetailsForm.hidden = opt.dataset.paymentOption !== "card";
+    });
+  });
+
+  document.getElementById("place-order-btn").addEventListener("click", () => {
+    const name = document.getElementById("addr-name").value.trim();
+    const phone = document.getElementById("addr-phone").value.trim();
+    const addressLine = document.getElementById("addr-line").value.trim();
+    const city = document.getElementById("addr-city").value.trim();
+    const pincode = document.getElementById("addr-pincode").value.trim();
+    const paymentMethod = content.querySelector('input[name="payment"]:checked').value;
+
+    if (!name || !phone || !addressLine || !city || !pincode) {
+      document.getElementById("address-error").classList.add("is-visible");
+      return;
+    }
+
+    let cardLast4 = null;
+    if (paymentMethod === "card") {
+      const cardNumber = document.getElementById("card-number").value.replace(/\s+/g, "");
+      const cardName = document.getElementById("card-name").value.trim();
+      const cardExpiry = document.getElementById("card-expiry").value.trim();
+      const cardCvv = document.getElementById("card-cvv").value.trim();
+      if (!cardNumber || !cardName || !cardExpiry || !cardCvv) {
+        document.getElementById("address-error").textContent = "Please fill in your card details before continuing.";
+        document.getElementById("address-error").classList.add("is-visible");
+        return;
+      }
+      cardLast4 = cardNumber.slice(-4);
+    }
+
+    const order = {
+      id: "TDK-" + Math.random().toString(36).slice(2, 8).toUpperCase(),
+      restaurantName: restaurant.name, lines, totals,
+      placedAt: new Date().toISOString(),
+      customerName: name,
+      address: { phone, addressLine, city, pincode },
+      paymentMethod, cardLast4,
+    };
+    openApproveOrderModal(order, () => {
+      sessionStorage.setItem("tadka_last_order", JSON.stringify(order));
+      Cart.clear();
+      showToast(`Order ${order.id} placed successfully!`, "🎉");
+      location.hash = "#/confirmation";
+    });
+  });
+}
+
+function wireConfirmation() {
+  const el = document.getElementById("confirmation-content");
+  const raw = sessionStorage.getItem("tadka_last_order");
+  if (!raw) {
+    el.innerHTML = `<div class="ticket"><h1>No recent order</h1><p style="color:var(--muted); margin:12px 0 22px;">Place an order first and it'll show up here.</p><a href="#/restaurants" class="btn btn-primary">Browse restaurants</a></div>`;
+    return;
+  }
+  const order = JSON.parse(raw);
+  const eta = new Date(new Date(order.placedAt).getTime() + 32 * 60000);
+  const addressBlock = order.address ? `
+    <p class="mono" style="font-size:.82rem; color:var(--muted); margin-bottom:6px;">
+      Delivering to ${order.address.addressLine}, ${order.address.city} ${order.address.pincode}
+    </p>
+    <p class="mono" style="font-size:.82rem; color:var(--muted); margin-bottom:18px;">
+      Paid via ${{ upi: "UPI", card: "Card", cod: "Cash on Delivery" }[order.paymentMethod] || order.paymentMethod}${order.cardLast4 ? ` ending ${order.cardLast4}` : ""}
+    </p>` : "";
+  el.innerHTML = `
+    <div class="ticket">
+      <span class="stamp">CONFIRMED</span>
+      <h1>On its way, ${order.customerName.split(" ")[0]}</h1>
+      <p class="order-id mono">Order ${order.id} · ${order.restaurantName}</p>
+      ${addressBlock}
+      <div class="ticket-list">
+        ${order.lines.map(l => `<div class="summary-line"><span>${l.qty} × ${l.name}</span><span>₹${l.lineTotal}</span></div>`).join("")}
+        <div class="summary-line total"><span>Grand total</span><span>₹${order.totals.grandTotal}</span></div>
+      </div>
+      <p class="mono" style="font-size:.85rem; color:var(--muted);">Estimated arrival by ${eta.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</p>
+      <a href="#/restaurants" class="btn btn-outline" style="margin-top:22px;">Order again</a>
+    </div>`;
+}
+
+/* ---------- 8. NAV CHROME (badge, mobile toggle, auth banner) -------- */
+function renderCartBadge() {
+  document.querySelectorAll("[data-cart-count]").forEach(el => { const n = Cart.count(); el.textContent = n; el.hidden = n === 0; });
+}
+document.addEventListener("cart:change", renderCartBadge);
+
+document.addEventListener("DOMContentLoaded", async () => {
+  const toggle = document.querySelector("[data-nav-toggle]");
+  const links = document.querySelector(".nav-links");
+  toggle.addEventListener("click", () => { const open = links.classList.toggle("is-open"); toggle.setAttribute("aria-expanded", String(open)); });
+
+  const clerkSettingsLink = document.getElementById("footer-clerk-settings");
+  if (clerkSettingsLink) clerkSettingsLink.addEventListener("click", e => { e.preventDefault(); openClerkKeyModal(); });
+
+  await Auth.init();
+  if (!location.hash) location.hash = "#/";
+  navigate();
+});
+</script>
+</body>
+</html>
